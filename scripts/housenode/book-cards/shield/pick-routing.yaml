@@ -1,0 +1,25 @@
+name: "Shield: pick routing rule"
+surface: shield
+summary: >-
+  Decide whether a pick plays direct or goes through the ThinkCentre fetcher,
+  from its bitrate and size.
+entry: >-
+  Read the stamp on line 2 of ~/shield/play_url.txt (ROUTE=..., MBPS=...,
+  SIZE=..., RUNTIME_S=...) and apply the rule below.
+steps:
+  - If the pick averages over 40 Mbps, it goes through the ThinkCentre
+    fetcher (ROUTE=FETCH). See the fetcher card.
+  - If it averages 40 Mbps or less, it fires DIRECT through the cue chain.
+    See the fire card.
+  - If no runtime is known, the average cannot be worked out. In that case a
+    pick over 20 GB is fetched, and a smaller one fires direct.
+  - Playlists and episodes stay on the direct cue chain. See the playlist
+    card.
+verify: >-
+  Read the ROUTE= value in the stamp of ~/shield/play_url.txt and confirm it
+  matches the rule for the MBPS, SIZE, and RUNTIME_S in the same stamp.
+quirks:
+  - The search tool normally writes the ROUTE itself; this card is the rule
+    behind it, so check it rather than override it.
+  - Playlists and episodes are never sent to the fetcher.
+notes: []

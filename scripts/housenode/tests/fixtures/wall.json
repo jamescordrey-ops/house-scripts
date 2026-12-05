@@ -1,0 +1,20 @@
+{
+  "url": "https://protected.example.test/",
+  "final_url": "https://protected.example.test/",
+  "redirects": [],
+  "title": "Just a moment...",
+  "captured_at": "2026-11-09T12:00:00Z",
+  "frames": [
+    {
+      "url": "https://challenges.cloudflare.com/turnstile/v0/frame",
+      "name": "challenge",
+      "cross_origin": true
+    }
+  ],
+  "ax_tree": [],
+  "forms": [],
+  "text_sample": "Verify you are human",
+  "network": [],
+  "markers": {},
+  "screenshot_taken": false
+}

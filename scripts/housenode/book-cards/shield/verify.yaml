@@ -1,0 +1,26 @@
+name: "Shield: verify playback"
+surface: shield
+summary: >-
+  Read-only check of whether the Shield is playing, with one media_session
+  read.
+entry: >-
+  One media_session check of the Shield (state, error), read only. Never
+  fire to verify.
+steps:
+  - Take one media_session reading. Do not repeat it in a tight loop.
+  - state 3 means playing.
+  - state 2 means paused or loaded.
+  - error should be null.
+  - If the record and the picture disagree, believe the picture (what is
+    on the screen).
+verify: >-
+  state=3 and error=null is playing. state=2 is paused or loaded, and may be
+  James holding the remote; leave it. Anything else, report it as read and
+  do not act on it.
+quirks:
+  - The dumpsys media_session records can freeze, so a stale record can look
+    like playback or like a stall. When the record and the picture disagree,
+    believe the picture.
+  - Never verify by re-firing, and never send MEDIA_PLAY to see if it moves.
+  - Read only. This check changes nothing on the Shield.
+notes: []

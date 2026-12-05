@@ -1,0 +1,1 @@
+{"id":"lane-watcher-dispatch","enabled":false,"interval_seconds":20,"script":"~/workspace/lane-watcher/dispatch-hook.sh","description":"Existing HATCH_HOOK_RUNTIME wake surface; enable only when overlapping hooks have transferred ownership."}

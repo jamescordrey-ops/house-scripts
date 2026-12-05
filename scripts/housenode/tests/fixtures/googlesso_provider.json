@@ -1,0 +1,27 @@
+{
+  "url": "https://cloud.cerebras.ai/login",
+  "final_url": "https://cloud.cerebras.ai/login",
+  "redirects": [],
+  "title": "Sign in",
+  "captured_at": "2026-11-09T12:00:00Z",
+  "frames": [],
+  "ax_tree": [
+    {
+      "role": "button",
+      "name": "GOOGLE"
+    },
+    {
+      "role": "button",
+      "name": "GITHUB"
+    },
+    {
+      "role": "textbox",
+      "name": "Email"
+    }
+  ],
+  "forms": [],
+  "text_sample": "Welcome back",
+  "network": [],
+  "markers": {},
+  "screenshot_taken": false
+}

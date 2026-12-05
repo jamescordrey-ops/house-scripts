@@ -1,0 +1,24 @@
+name: "Shield: fire the cue chain"
+surface: shield
+summary: >-
+  Start playback of the picked link on the Shield through the cue chain
+  on the ThinkCentre. Fire once.
+entry: >-
+  On the ThinkCentre, run /srv/shield-cue/fire_first.sh <player>. The player
+  argument is jp (Just Player, the default) or vlc.
+steps:
+  - Make sure ~/shield/play_url.txt holds the pick to play (see the search card).
+  - Run /srv/shield-cue/fire_first.sh jp on the ThinkCentre, or vlc when VLC
+    is wanted (the fetcher route fires into VLC itself).
+  - Fire ONCE. Do not fire again to check, and do not send MEDIA_PLAY to check.
+  - Check afterwards with the verify card, which only reads.
+verify: >-
+  Use the verify card: one read-only media_session check. Never verify by
+  firing again.
+quirks:
+  - Never re-fire and never send MEDIA_PLAY as a check; a second fire can
+    restart or disturb playback.
+  - A paused, loaded player may be James holding the remote. Leave it alone.
+  - Firing is a live action on James's TV. Do it only when James asked for it.
+  - Never edit cue.sh or fire_first.sh.
+notes: []

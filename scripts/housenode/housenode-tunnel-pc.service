@@ -1,0 +1,15 @@
+[Unit]
+Description=House node tunnel to pc
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=HOME=/home/hatch
+EnvironmentFile=/home/hatch/.config/housenode/proxy.env
+ExecStart=/usr/bin/ssh -F /home/hatch/.ssh/config -N -L 18910:127.0.0.1:8910 -o ExitOnForwardFailure=yes -o ServerAliveInterval=20 -o ServerAliveCountMax=6 pclinux-ts
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

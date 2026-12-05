@@ -1,0 +1,36 @@
+# /home/bazzite/.config/systemd/user/doorbell-watch.service -> /var/home/bazzite/.config/systemd/user/doorbell-watch.service
+[Unit]
+Description=Doorbell finish watcher (PC claude-jobs and codex-jobs)
+
+[Service]
+ExecStart=%h/.local/bin/doorbell-watch.py --label pc --root %h/claude-jobs --root %h/codex-jobs --root %h/codex-jobs-seat2 --root %h/codex-jobs-seat3 --root %h/codex-jobs-seat4 --root %h/codex-jobs-seat5 --root %h/codex-jobs-seat6 --root %h/codex-jobs-seat7 --root %h/agy-jobs --names status.txt --kick %h/.local/bin/doorbell-kick.sh --log %h/.local/state/doorbell/ring.log
+Restart=always
+RestartSec=5
+Nice=10
+
+[Install]
+WantedBy=default.target
+
+# /usr/lib/systemd/user/service.d/10-timeout-abort.conf
+# This file is part of the systemd package.
+# See https://fedoraproject.org/wiki/Changes/Shorter_Shutdown_Timer.
+#
+# To facilitate debugging when a service fails to stop cleanly,
+# TimeoutStopFailureMode=abort is set to "crash" services that fail to stop in
+# the time allotted. This will cause the service to be terminated with SIGABRT
+# and a coredump to be generated.
+#
+# To undo this configuration change, create a mask file:
+#   sudo mkdir -p /etc/systemd/user/service.d
+#   sudo ln -sv /dev/null /etc/systemd/user/service.d/10-timeout-abort.conf
+
+[Service]
+TimeoutStopFailureMode=abort
+doorbell-watch.service                                                               enabled   disabled
+tmux-lanes.service                                                                   enabled   disabled
+5:[ "${KICK_MODE:-push}" = stream ] && { echo "stream route: ring is in the log, VM listener pulls it"; exit 0; }
+1794967960.240 21:12:40 RING pc file /home/bazzite/agy-jobs/20261117-211235-3955188/status.txt
+1794967991.360 21:13:11 RING pc file /home/bazzite/agy-jobs/20261117-211258-3957420/status.txt
+1794968414.024 21:20:14 RING pc file /home/bazzite/agy-jobs/20261117-211726-3971685/status.txt
+1794969089.920 21:31:29 RING pc file /home/bazzite/agy-jobs/20261117-212804-4004900/status.txt
+1794969539.869 21:38:59 RING pc file /home/bazzite/agy-jobs/20261117-213817-4039868/status.txt

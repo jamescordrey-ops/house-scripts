@@ -1,0 +1,29 @@
+name: "Shield: playlist procedure"
+surface: shield
+summary: >-
+  Play several picks back to back from a mix playlist, advanced by a watcher
+  on the ThinkCentre.
+entry: >-
+  Build the mix on the ThinkCentre at /srv/shield-cue/mix.m3u, set the counters,
+  fire item 1 with /srv/shield-cue/fire_first.sh, and let the watcher take over.
+steps:
+  - "Write /srv/shield-cue/mix.m3u. The first line is #EXTM3U. Each item is
+    then a #EXTINF:-1,<title> line followed by its URL line. Item n's URL is
+    line 2n+1."
+  - Write TOTAL=<n> (the number of items) in run.conf, in /srv/shield-cue/.
+  - Write 1 in the state file, in /srv/shield-cue/.
+  - Fire item 1 with /srv/shield-cue/fire_first.sh (once; see the fire card).
+  - The watcher takes it from there. It polls every 20 seconds and treats a
+    pause frozen for about 4.7 minutes as stuck.
+  - The watcher is switched on and off with the toggle on the ThinkCentre
+    house dashboard.
+verify: >-
+  Use the verify card for the current item (read-only). Do not fire again to
+  check, and do not edit the state file by hand to see what happens.
+quirks:
+  - Playlists and episodes always use the direct cue chain, never the fetcher.
+  - Fire item 1 once only. The watcher advances the rest.
+  - Playlist items hold playback URLs; keep mix.m3u contents out of notes,
+    chat, and git.
+  - Never edit cue.sh or fire_first.sh.
+notes: []

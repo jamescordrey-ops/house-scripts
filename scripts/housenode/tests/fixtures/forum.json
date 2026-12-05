@@ -1,0 +1,43 @@
+{
+  "url": "https://forum.example.test/t/repair/42",
+  "final_url": "https://forum.example.test/t/repair/42",
+  "redirects": [],
+  "title": "How to reset the controller",
+  "captured_at": "2026-11-09T12:00:00Z",
+  "frames": [],
+  "ax_tree": [
+    {
+      "role": "heading",
+      "name": "How to reset the controller"
+    },
+    {
+      "role": "link",
+      "name": "Home"
+    },
+    {
+      "role": "link",
+      "name": "Repair"
+    },
+    {
+      "role": "button",
+      "name": "Reply"
+    },
+    {
+      "role": "button",
+      "name": "Pay"
+    },
+    {
+      "role": "button",
+      "name": "PayPal"
+    },
+    {
+      "role": "link",
+      "name": "Repair"
+    }
+  ],
+  "forms": [],
+  "text_sample": "To reset the controller, hold the blue button for five seconds until the light flashes, then release it.",
+  "network": [],
+  "markers": {},
+  "screenshot_taken": false
+}

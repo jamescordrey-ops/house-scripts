@@ -1,0 +1,5 @@
+`Gemini 4 Carbon | agy lane | PC | .agy-inbox-20261117-211726-3971685 | Medium`
+
+- Read standing rules in [rules.md](file:///var/home/bazzite/agy-projects/smoke-agy-wiring-1/.agy-inbox-20261117-211726-3971685/rules.md) (25 lines, marker `WINCHESTER-LANES-AGY-1`) and the task brief in [brief.md](file:///var/home/bazzite/agy-projects/smoke-agy-wiring-1/.agy-inbox-20261117-211726-3971685/brief.md) (1 line).
+- Created [SMOKE.md](file:///var/home/bazzite/agy-projects/smoke-agy-wiring-1/SMOKE.md) and verified 2 lines (`agy lane smoke` on line 1; `WINCHESTER-LANES-AGY-1` on line 2).
+- Wrote the final summary report to [result.txt](file:///var/home/bazzite/agy-projects/smoke-agy-wiring-1/.agy-inbox-20261117-211726-3971685/result.txt). Failures: 0. Skipped checks: 0. Uninspected evidence: none.

@@ -1,0 +1,16 @@
+[Unit]
+Description=House node live view capture (PipeWire screencast)
+After=graphical-session.target
+
+[Service]
+Type=simple
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+Environment=DISPLAY=:0
+Environment=WAYLAND_DISPLAY=wayland-0
+ExecStart=/usr/bin/python3 %h/.local/lib/housenode/liveview.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

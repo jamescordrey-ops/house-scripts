@@ -1,0 +1,26 @@
+name: "Shield: merged all-sources search"
+surface: shield
+summary: >-
+  Find streams for a movie or episode across all sources at once and
+  auto-pick the best link, on the PC.
+entry: >-
+  On the PC, run ~/shield/multi_search.py <movie|series> <id>, where the id
+  is an IMDb id, or for an episode the form tt..:S:E (for example
+  tt0000000:1:2). Do not run it for a bare series id.
+steps:
+  - Choose the kind, movie or series, and the id (IMDb id, or tt..:S:E for one episode).
+  - Run ~/shield/multi_search.py <kind> <id> on the PC.
+  - Let it auto-pick the best link, unless James specifies otherwise.
+  - The winner is written to ~/shield/play_url.txt. Line 1 is the winner URL.
+    Line 2 is a stamp such as ROUTE=..., MBPS=..., SIZE=..., RUNTIME_S=...
+  - Read the stamp to route the pick (see the pick-routing card). Searching
+    does not fire anything; firing is a separate step (see the fire card).
+verify: >-
+  Read ~/shield/play_url.txt (read-only): line 1 is a URL and line 2 is the
+  ROUTE=... stamp. The file is only an answer to the search; it is not proof
+  that anything is playing.
+quirks:
+  - Never edit multi_search.py or the other golden Shield scripts.
+  - The play_url.txt file holds a playback URL; keep its contents out of
+    notes, chat, and git.
+notes: []

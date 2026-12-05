@@ -1,0 +1,23 @@
+You are being tested on the new house-node DRIVE RUNNER. Work on James's PC through the node client only: hnode (already on your PATH). Do NOT use SSH for this test. James has explicitly authorized this test, including the FSSA portal login in task 3.
+
+Tools you have:
+- hnode health pc|tc|hh
+- hnode view pc /tmp/shot.jpg  (saves the current desktop frame; read it to SEE)
+- hnode drive pc '<json>' or hnode drive pc @file.json  (runs a batched GUI job ON the PC: steps like {"do":"calibrate"}, {"do":"move_to","x":N,"y":N}, {"do":"click"}, {"do":"key","keys":"29:1 38:1 38:0 29:0"}, {"do":"type","text":"..."}, {"do":"wait","ms":500}, {"do":"click_image","template":"NAME","threshold":0.85}, {"do":"expect_image","template":"NAME","threshold":0.85,"soft":true})
+- hnode input pc '<json actions>'  (single actions: move_rel, click, key)
+- hnode run pc -c '...'  (shell on the PC, e.g. curl to the Chrome debug port)
+
+Templates already on the PC node: speaker (system tray volume icon), fssa-james (the user@example.com row of Chrome's autofill popup).
+
+TASK 1: hnode health on all three nodes. Report each version.
+TASK 2: One drive job on pc: click_image the "speaker" template, wait 600ms, then key Esc (keys "1:1 1:0"). Report the job's ok flag and the click_image note.
+TASK 3 (FSSA login as James, GUI only):
+  a. Open the portal in a NEW tab: hnode run pc -c 'curl -s -X PUT "http://127.0.0.1:9222/json/new?https://fssabenefits.in.gov/"' then wait 5s.
+  b. hnode view pc and read the frame. Find the "SIGN IN TO MY ACCOUNT" element and click it with a drive job (calibrate + move_to + click). View again: the Log In form should show (User ID field around x960,y376 in the clean layout).
+  c. Drive job: calibrate, move_to the User ID field, click, wait 800ms. View: Chrome's autofill popup should be open listing saved logins.
+  d. Drive job: click_image template "fssa-james" threshold 0.85. View the frame and READ the User ID field.
+  e. SAFETY: only if the field shows exactly user@example.com, click the LOG IN button with a drive job (it is the dark blue button under the form, around x955,y690). If the field shows anything else, DO NOT submit; report what it shows and stop.
+  f. Wait 6s, view: success = the Benefits Portal Home Page (logged in). If you got in, log out: click "menu" (top of page), then "Log Out". Report each step's result.
+TASK 4: With the browser focused, one drive job: Ctrl+L (keys "29:1 38:1 38:0 29:0"), type "reddit.com/search/?q=aoe4", Enter (keys "28:1 28:0"), wait_change soft 6000ms. Wait 3s, view the frame, and report the first post title you can see.
+
+Rules: never type a password anywhere. Never click "Restore" on the Chrome "Restore pages?" bubble; ignore it. Max 3 attempts per step, then report and stop. Keep your final report as a numbered list matching the task numbers, with times where you can.

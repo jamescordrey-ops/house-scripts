@@ -1,0 +1,4 @@
+gemini_weekly_pct=99
+gemini_fivehour_pct=98
+claude_gpt_weekly_pct=100
+claude_gpt_fivehour_pct=100

@@ -1,0 +1,7 @@
+DONE
+
+Agy shadow previewed all 5, 12, 13, 32, 33, and 200 retained finishes with zero home errors and zero durable records. The enabled-home guards stayed in force. The handoff requires zero durable records for the new home.
+
+The patch applied cleanly. Both established runs passed 435/435 with identical outcomes. Full discovery passed 445/445, focused agy passed 10/10, and rehearsal passed 6/6. The gen-7 manifest reproduced byte-for-byte at pin `d5bb3fc4`, using the archived watcher evidence from the prior build and grade. No re-pin is required.
+
+The packet is ready for independent focused recheck. [RESULTS.md](/var/home/bazzite/packages/seven-conveyor-feed-1-fix1/RESULTS.md)

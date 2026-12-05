@@ -1,0 +1,36 @@
+{
+  "url": "https://billing.example.test/account",
+  "final_url": "https://billing.example.test/account",
+  "redirects": [],
+  "title": "Your billing account",
+  "captured_at": "2026-11-09T12:00:00Z",
+  "frames": [],
+  "ax_tree": [
+    {
+      "role": "heading",
+      "name": "Your account"
+    },
+    {
+      "role": "link",
+      "name": "Sign Out"
+    },
+    {
+      "role": "link",
+      "name": "Billing history"
+    }
+  ],
+  "forms": [],
+  "text_sample": "Amount due $61.66. Due Nov 23, 2026. Account ending 4321.",
+  "network": [
+    {
+      "url": "https://billing.example.test/api/billing",
+      "status": 200,
+      "mime": "application/json",
+      "kind": "xhr"
+    }
+  ],
+  "markers": {
+    "account_name": "Example Customer"
+  },
+  "screenshot_taken": false
+}

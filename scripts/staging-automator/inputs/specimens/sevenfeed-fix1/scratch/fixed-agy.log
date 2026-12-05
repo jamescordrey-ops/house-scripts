@@ -1,0 +1,15 @@
+test_carrier_replaced_during_read_refuses_home (tests.test_agy_ingest.AgyIngestTests.test_carrier_replaced_during_read_refuses_home) ... ok
+test_colliding_second_home_refuses_and_keeps_first_record (tests.test_agy_ingest.AgyIngestTests.test_colliding_second_home_refuses_and_keeps_first_record) ... ok
+test_finish_waits_for_its_pc_ring (tests.test_agy_ingest.AgyIngestTests.test_finish_waits_for_its_pc_ring) ... ok
+test_finished_maps_to_one_built_stream (tests.test_agy_ingest.AgyIngestTests.test_finished_maps_to_one_built_stream) ... ok
+test_found_on_add_ring_in_rotated_log_is_a_finish (tests.test_agy_ingest.AgyIngestTests.test_found_on_add_ring_in_rotated_log_is_a_finish) ... ok
+test_malformed_carrier_fails_only_agy_home (tests.test_agy_ingest.AgyIngestTests.test_malformed_carrier_fails_only_agy_home) ... ok
+test_shipped_shadow_previews_13_retained_finishes (tests.test_agy_ingest.AgyIngestTests.test_shipped_shadow_previews_13_retained_finishes) ... ok
+test_shipped_shadow_previews_33_retained_finishes (tests.test_agy_ingest.AgyIngestTests.test_shipped_shadow_previews_33_retained_finishes) ... ok
+test_shipped_shadow_projects_no_records_or_offers_durably (tests.test_agy_ingest.AgyIngestTests.test_shipped_shadow_projects_no_records_or_offers_durably) ... ok
+test_unfinished_folder_even_with_ring_maps_to_none (tests.test_agy_ingest.AgyIngestTests.test_unfinished_folder_even_with_ring_maps_to_none) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.062s
+
+OK

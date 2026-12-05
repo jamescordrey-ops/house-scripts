@@ -1,0 +1,10 @@
+PASS shipped profile, complete roster, legacy naming, ring routes, split generation and shadow
+PASS existing 57 receipt rows and five new IDs/issuance fields
+5 driver-shaped status files and rings -> 5 source reports, 5 preview records, errors={}, durable=0
+12 driver-shaped status files and rings -> 12 source reports, 12 preview records, errors={}, durable=0
+13 driver-shaped status files and rings -> 13 source reports, 0 preview records, errors={'chief-pc-seven-gemini': 'chief guarded ingest unavailable; checkpoint retained'}, durable=0
+Confirmed cause at 13: chief event budget exhausted
+32 driver-shaped status files and rings -> 32 source reports, 0 preview records, errors={'chief-pc-seven-gemini': 'chief guarded ingest unavailable; checkpoint retained'}, durable=0
+Confirmed cause at 32: chief event budget exhausted
+33 driver-shaped status files and rings -> 33 source reports, 0 preview records, errors={'chief-pc-seven-gemini': 'chief guarded ingest unavailable; checkpoint retained'}, durable=0
+Confirmed cause at 33: chief snapshot stream limit

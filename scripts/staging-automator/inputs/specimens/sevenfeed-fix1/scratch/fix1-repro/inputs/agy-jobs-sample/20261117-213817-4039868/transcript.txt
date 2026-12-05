@@ -1,0 +1,3 @@
+`Gemini 4 Carbon | agy lane | PC | .agy-inbox-20261117-213817-4039868 | Medium`
+
+Read and followed the staged standing rules ([rules.md](file:///var/home/bazzite/agy-projects/fix2-agy-wiring-1.StIundjg/.agy-inbox-20261117-213817-4039868/rules.md), 25 lines, marker `WINCHESTER-LANES-AGY-1`) and brief ([brief.md](file:///var/home/bazzite/agy-projects/fix2-agy-wiring-1.StIundjg/.agy-inbox-20261117-213817-4039868/brief.md), 7 lines), and wrote the summary report to [result.txt](file:///var/home/bazzite/agy-projects/fix2-agy-wiring-1.StIundjg/.agy-inbox-20261117-213817-4039868/result.txt). Failures: 0; skipped checks: 0; uninspected evidence: none.

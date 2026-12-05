@@ -1,0 +1,14 @@
+[Unit]
+Description=Dedicated tmux server for lane job drivers (socket -L lanes)
+After=default.target
+
+[Service]
+Type=simple
+ExecStart=%h/house-scripts/scripts/tmux-lanes-server.sh
+ExecStop=/usr/bin/tmux -L lanes kill-server
+KillMode=process
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

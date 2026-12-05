@@ -1,0 +1,108 @@
+{
+  "run": 17,
+  "passed": 17,
+  "checks": [
+    {
+      "path": "EVIDENCE-AUDIT-BRIEF.md",
+      "expected": "cb2350de3fe8b18b04d38ceea6e5db294594649b17c85e7db93e907c3f0486df",
+      "actual": "cb2350de3fe8b18b04d38ceea6e5db294594649b17c85e7db93e907c3f0486df",
+      "passed": true
+    },
+    {
+      "path": "EVIDENCE-HOOK-chief-block-watch.sh",
+      "expected": "f69dfb67c6e76e9a958a33c58e4ee6a2c04734fdf3ff8c2184af8ccd0952d92b",
+      "actual": "f69dfb67c6e76e9a958a33c58e4ee6a2c04734fdf3ff8c2184af8ccd0952d92b",
+      "passed": true
+    },
+    {
+      "path": "EVIDENCE-HOOK-doorbell.sh",
+      "expected": "5b7693ad7c827af0a8542cd37e93e111ab8a7e628bdeae664caf03bc26c0d696",
+      "actual": "5b7693ad7c827af0a8542cd37e93e111ab8a7e628bdeae664caf03bc26c0d696",
+      "passed": true
+    },
+    {
+      "path": "EVIDENCE-HOOK-six-relay-watch.sh",
+      "expected": "716395a19355cb5f3b3be69c834d2472227fde93895580dcf9bc92e9597740a8",
+      "actual": "716395a19355cb5f3b3be69c834d2472227fde93895580dcf9bc92e9597740a8",
+      "passed": true
+    },
+    {
+      "path": "EVIDENCE-SOURCE-doorbell-kick.path",
+      "expected": "5fbf08646776ce5e8766988760ee7b7911100e4d6255ba87db89168e7bcecf21",
+      "actual": "5fbf08646776ce5e8766988760ee7b7911100e4d6255ba87db89168e7bcecf21",
+      "passed": true
+    },
+    {
+      "path": "EVIDENCE-SOURCE-doorbell-listener.py",
+      "expected": "4235a4cfcd001364f564cf5f610b375ef50bc91b7518c776e6d6f88d1143c6a4",
+      "actual": "4235a4cfcd001364f564cf5f610b375ef50bc91b7518c776e6d6f88d1143c6a4",
+      "passed": true
+    },
+    {
+      "path": "EVIDENCE-SOURCE-doorbell-listener.service",
+      "expected": "6b80a12ef6d8a9ec2829b8445d88edd9f929151e1228047df8fe5f5f9d720fe2",
+      "actual": "6b80a12ef6d8a9ec2829b8445d88edd9f929151e1228047df8fe5f5f9d720fe2",
+      "passed": true
+    },
+    {
+      "path": "EVIDENCE-SOURCE-doorbell-miss-check.py",
+      "expected": "1809592aeb6a6f6fb29cc37b2adb78300d38c1a6051a791992787700d29f811b",
+      "actual": "1809592aeb6a6f6fb29cc37b2adb78300d38c1a6051a791992787700d29f811b",
+      "passed": true
+    },
+    {
+      "path": "EVIDENCE-SOURCE-keepalive.sh",
+      "expected": "be161079fa946bdb54ab7bb66e69491295b693f7c62ebeaeef2f6f22e4bc6546",
+      "actual": "be161079fa946bdb54ab7bb66e69491295b693f7c62ebeaeef2f6f22e4bc6546",
+      "passed": true
+    },
+    {
+      "path": "EVIDENCE-SOURCE-run-listener.sh",
+      "expected": "71d445a3b6d88d7d4fbb3356952a123a4906d6b78ca4cd7f1f92607c4e53926d",
+      "actual": "71d445a3b6d88d7d4fbb3356952a123a4906d6b78ca4cd7f1f92607c4e53926d",
+      "passed": true
+    },
+    {
+      "path": "EVIDENCE-SOURCE-start-if-down.sh",
+      "expected": "a9062c35caf51357cb89b4474e8148c5d044aff961084c9c89cd5e000f54d60a",
+      "actual": "a9062c35caf51357cb89b4474e8148c5d044aff961084c9c89cd5e000f54d60a",
+      "passed": true
+    },
+    {
+      "path": "EVIDENCE-SWEEP-CRON.md",
+      "expected": "7635c35ccec956399211bf0e80201fc05c0974f7b403a83c62f778b4debe398a",
+      "actual": "7635c35ccec956399211bf0e80201fc05c0974f7b403a83c62f778b4debe398a",
+      "passed": true
+    },
+    {
+      "path": "build-brief.md",
+      "expected": "4b57e42e8d0ee81aecc25b53b7c597ba2b913244094f85fa2170f66121007e0d",
+      "actual": "4b57e42e8d0ee81aecc25b53b7c597ba2b913244094f85fa2170f66121007e0d",
+      "passed": true
+    },
+    {
+      "path": "grade-brief.md",
+      "expected": "4d8dddffaac7bb5bfda06447714e4381ff67f233602e92099d7f67f65b135922",
+      "actual": "4d8dddffaac7bb5bfda06447714e4381ff67f233602e92099d7f67f65b135922",
+      "passed": true
+    },
+    {
+      "path": "AUDIT-BRIEF.md",
+      "expected": "cb2350de3fe8b18b04d38ceea6e5db294594649b17c85e7db93e907c3f0486df",
+      "actual": "cb2350de3fe8b18b04d38ceea6e5db294594649b17c85e7db93e907c3f0486df",
+      "passed": true
+    },
+    {
+      "path": "EVIDENCE-FLEET-RULES.md",
+      "expected": "191883d3b72fcf48fb1253e30998085d6bfe4e80be51679e9ed02f83bdb8b9a5",
+      "actual": "191883d3b72fcf48fb1253e30998085d6bfe4e80be51679e9ed02f83bdb8b9a5",
+      "passed": true
+    },
+    {
+      "path": "EVIDENCE-LANE-QUEUE.md",
+      "expected": "3a7714df56b898ddbfc8c4fd396e889b308c5a1ce7df608f253e4772dca8aafb",
+      "actual": "3a7714df56b898ddbfc8c4fd396e889b308c5a1ce7df608f253e4772dca8aafb",
+      "passed": true
+    }
+  ]
+}

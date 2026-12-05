@@ -1,0 +1,11 @@
+PASS shipped profile, complete roster, legacy naming, ring routes, split generation and shadow
+PASS existing 57 receipt rows and five new IDs/issuance fields
+5 driver-shaped status files and rings -> 5 source reports, 5 preview records, errors={}, durable=0
+12 driver-shaped status files and rings -> 12 source reports, 12 preview records, errors={}, durable=0
+13 driver-shaped status files and rings -> 13 source reports, 13 preview records, errors={}, durable=0
+32 driver-shaped status files and rings -> 32 source reports, 32 preview records, errors={}, durable=0
+33 driver-shaped status files and rings -> 33 source reports, 33 preview records, errors={}, durable=0
+200 driver-shaped status files and rings -> 200 source reports, 200 preview records, errors={}, durable=0
+PASS 200 finishes used 2 production source pages
+PASS guard defaults still refuse 13 new builds and 33 snapshot streams
+PASS 24 durable gen-6 events followed by 33 agy previews, zero durable agy records

@@ -1,0 +1,15 @@
+[Unit]
+Description=House node (direct agent access to this machine)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/lib/housenode/housenode.py
+Restart=always
+RestartSec=3
+KillMode=process
+Environment=HOUSENODE_PORT=8910
+
+[Install]
+WantedBy=default.target

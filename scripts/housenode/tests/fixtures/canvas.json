@@ -1,0 +1,22 @@
+{
+  "url": "https://app.example.test/",
+  "final_url": "https://app.example.test/",
+  "redirects": [],
+  "title": "Dashboard",
+  "captured_at": "2026-11-09T12:00:00Z",
+  "frames": [],
+  "ax_tree": [
+    {
+      "role": "application",
+      "name": "Dashboard"
+    }
+  ],
+  "forms": [],
+  "text_sample": "Application dashboard",
+  "network": [],
+  "markers": {
+    "has_canvas": true,
+    "flutter": true
+  },
+  "screenshot_taken": false
+}

@@ -1,0 +1,12 @@
+[Unit]
+Description=Doorbell finish watcher (handheld: Hermes job folders and codex-jobs)
+After=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/doorbell-watch.py --label handheld --root /home/bazzite/claude-jobs --root /var/home/hermes/agent-browser-phase1 --root /home/bazzite/codex-jobs --root /home/bazzite/codex-jobs-seat2 --root /home/bazzite/codex-jobs-seat3 --root /home/bazzite/codex-jobs-seat4 --root /home/bazzite/codex-jobs-seat5 --root /home/bazzite/codex-jobs-seat6 --root /home/bazzite/codex-jobs-seat7 --names usage.json,status.txt --kick /usr/local/bin/doorbell-kick.sh --log /var/log/doorbell/ring.log
+Restart=always
+RestartSec=5
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

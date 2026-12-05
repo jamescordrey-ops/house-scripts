@@ -1,0 +1,35 @@
+{
+  "url": "https://portal.example.test/login",
+  "final_url": "https://portal.example.test/login",
+  "redirects": [],
+  "title": "Sign in",
+  "captured_at": "2026-11-09T12:00:00Z",
+  "frames": [],
+  "ax_tree": [
+    {
+      "role": "textbox",
+      "name": "Email"
+    },
+    {
+      "role": "button",
+      "name": "Next"
+    }
+  ],
+  "forms": [
+    {
+      "action": "/next",
+      "inputs": [
+        {
+          "name": "email",
+          "type": "email",
+          "label": "Email",
+          "autocomplete": "email"
+        }
+      ]
+    }
+  ],
+  "text_sample": "Enter your email to continue.",
+  "network": [],
+  "markers": {},
+  "screenshot_taken": false
+}

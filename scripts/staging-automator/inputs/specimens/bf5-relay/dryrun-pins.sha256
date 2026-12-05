@@ -1,0 +1,16 @@
+9cfeaa81bac31299e0847958e10707f14f1b78b5467a8e264a729402a103e6f1  six-jobs/conveyor-brief-feed-bf5-build/brief.md
+28c5b9a2494d7bc0e1655f3bba606a08b59aeb7e388b085e7609b8d07d41ff78  six-jobs/conveyor-brief-feed-bf5-build/TREE-MANIFEST.sha256
+383d04f8ff6d19d8fd613c6fa9b70283f867c67ca8d3b7b905712a4d22f008df  six-jobs/conveyor-brief-feed-bf5-build/inputs/INTAKE-DESIGN.md
+50d6c741d129ea878bb1a1f1e7156e5a17cd6770e110c3ac30f9ec2a03e1de61  six-jobs/conveyor-brief-feed-bf5-build/inputs/IMPLEMENTATION-OUTLINE.md
+1945932738afff6da5e9fb364977b9640c3b3ccd609cddc0151959330c0f99e0  six-jobs/conveyor-brief-feed-bf5-build/inputs/BRIEF-FEED-DESIGN.md
+3f08acd8bed77689544926bc18bb3a534948fcf47b68ff202cffc439e69d57c7  six-jobs/conveyor-brief-feed-bf5-build/inputs/EVIDENCE-RULING.md
+7af64ad86a262cd8b7eb91ca97b70c40723143d28445d45912f8b74841c9949b  six-jobs/conveyor-brief-feed-bf5-build/inputs/source/conveyor/conveyor.py
+6ea3ff9ec159fcd1023793f429006a47d75ff362e9a03df4413d618f7c32eaca  six-jobs/conveyor-brief-feed-bf5-build/inputs/source/conveyor/ops.py
+3e8f8363d53ea79e8078c915d3032a39c45c5452325ec1ff62bd33892761a857  six-jobs/conveyor-brief-feed-bf5-build/inputs/source/conveyor/lane_ctl.py
+7631a1c5851072b98706b0a173782ec26817b25edaf1e0d78208841d9d1ce466  six-jobs/conveyor-brief-feed-bf5-build/inputs/source/conveyor/register.py
+339db9a55bf51e659e0ec0d254d47b8a6b1840038ff8f8794247f53532958f48  six-jobs/conveyor-brief-feed-bf5-build/inputs/source/conveyor/registration_validator.py
+f101f17f4a98e4166b8e22d1eb354a7f977d321cbdf2d30d6d162e2238e17760  six-jobs/conveyor-brief-feed-bf5-build/inputs/source/conveyor/brief_preflight.py
+8a5ec95dec7134c5f64abac57ea8519f4a887cda236135bcfdb69b6b9e71ba73  six-jobs/conveyor-brief-feed-bf5-build/inputs/source/conveyor/brief_feed.py
+c6459883042b8e615a14543f9118f57a3879ac2f188308caba6319d264d251e9  six-jobs/conveyor-brief-feed-bf5-build/inputs/source/conveyor/brief_feed_preflight.py
+d48c508b92d10ca05c098c6f79cd897961edebb8888088ef97bccac02173d275  six-jobs/conveyor-brief-feed-bf5-build/inputs/source/conveyor/brief_feed_register.py
+9efff0930fb78af4a6488860177a918aaa01dee23b629cb6812143421fce4dca  six-jobs/conveyor-brief-feed-bf5-build/inputs/source/conveyor/brief_feed_repair.py

@@ -1,0 +1,1 @@
+Create a file named SMOKE.md in your workspace with exactly two lines: line 1 is 'agy lane smoke'; line 2 is the marker name written in the standing rules file in your job folder (rules.md). Then finish as instructed.

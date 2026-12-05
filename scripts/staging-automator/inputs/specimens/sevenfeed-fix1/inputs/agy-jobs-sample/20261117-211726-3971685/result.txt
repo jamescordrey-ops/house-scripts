@@ -1,0 +1,6 @@
+Gemini 4 Carbon | agy lane | PC | .agy-inbox-20261117-211726-3971685 | Medium
+
+Summary:
+- Read standing rules (`rules.md`, 25 lines, marker `WINCHESTER-LANES-AGY-1`) and brief (`brief.md`, 1 line) in `.agy-inbox-20261117-211726-3971685`.
+- Created `/var/home/bazzite/agy-projects/smoke-agy-wiring-1/SMOKE.md` and verified with `wc -l` and `cat -n`: 2 lines total (`agy lane smoke` on line 1; `WINCHESTER-LANES-AGY-1` on line 2).
+- Failures: 0. Skipped checks: 0. Uninspected evidence: none.

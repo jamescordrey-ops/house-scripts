@@ -1,0 +1,19 @@
+{
+  "url": "https://openrouter.ai/auth",
+  "final_url": "https://openrouter.ai/auth",
+  "redirects": [],
+  "title": "Sign in",
+  "captured_at": "2026-11-09T12:00:00Z",
+  "frames": [],
+  "ax_tree": [
+    {
+      "role": "button",
+      "name": "Sign in with Google"
+    }
+  ],
+  "forms": [],
+  "text_sample": "Welcome back",
+  "network": [],
+  "markers": {},
+  "screenshot_taken": false
+}

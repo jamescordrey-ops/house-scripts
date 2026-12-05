@@ -1,0 +1,33 @@
+{
+  "url": "https://openrouter.ai/auth",
+  "final_url": "https://openrouter.ai/auth",
+  "redirects": [],
+  "title": "Sign in",
+  "captured_at": "2026-11-09T12:00:00Z",
+  "frames": [
+    {
+      "url": "https://accounts.google.com/gsi/client",
+      "name": "",
+      "cross_origin": true
+    }
+  ],
+  "ax_tree": [
+    {
+      "role": "button",
+      "name": "Continue with Google"
+    },
+    {
+      "role": "textbox",
+      "name": "Email"
+    },
+    {
+      "role": "button",
+      "name": "Continue"
+    }
+  ],
+  "forms": [],
+  "text_sample": "Sign in to continue",
+  "network": [],
+  "markers": {},
+  "screenshot_taken": false
+}

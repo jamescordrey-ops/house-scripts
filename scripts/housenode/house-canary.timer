@@ -1,0 +1,14 @@
+[Unit]
+Description=House canary, daily at 06:40
+
+[Timer]
+# One daily timer is enough: weekly-tier sites (banks, FSSA) are
+# filtered inside the canary by due_today(), which lets them through
+# only on Mondays. The timer does not know about tiers.
+OnCalendar=*-*-* 06:40:00
+# A run missed while the PC was off must not burst on boot.
+Persistent=false
+Unit=house-canary.service
+
+[Install]
+WantedBy=timers.target

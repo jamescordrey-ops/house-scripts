@@ -1,0 +1,250 @@
+{
+ "package_id": "conveyor-c3-2",
+ "driver": "windmill",
+ "machine": "handheld",
+ "work_dir": "/home/bazzite/agent-browser-prep/conveyor-c3-2",
+ "grade_follows": true,
+ "model": "gpt-6.1-sol",
+ "effort": "medium",
+ "sandbox": "danger-full-access",
+ "timeout_s": 7200,
+ "seat_pool": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "work_orders": {
+  "build": {
+   "brief_path": "/home/bazzite/agent-browser-prep/conveyor-c3-2/build-brief.md",
+   "brief_sha256": "b423acbb13cd854f1c4a3d79b54d9c4a77eebb625bc120fa7c77f23702236c3b",
+   "dependencies": [
+    {
+     "path": "EVIDENCE-C1-SETTLEMENT.md",
+     "sha256": "fe81d0dde999916273e52b5b46835df8fb1b4c9655fa47fa8fb0fbdadc5c163f"
+    },
+    {
+     "path": "EVIDENCE-C2-SETTLEMENT.md",
+     "sha256": "54e88cba2f235926b079821a88e455801dc5de1e59c1e3623673f2e2313d26ae"
+    },
+    {
+     "path": "EVIDENCE-C3-GRADE.md",
+     "sha256": "c81aa5fd3fd63893ca0be78bb1890b4c8cc32898635c339a91369098e3c4c8b5"
+    },
+    {
+     "path": "README.md",
+     "sha256": "85e7552b45407af6f7dc38de5b7f0b1acf9ef5b490efba35f409e0c03f244135"
+    },
+    {
+     "path": "api_ctl.py",
+     "sha256": "76b61a60eb795d7b3ab4f5e4762b183e406d937e7b9d2631a5f3e611d32fd81a"
+    },
+    {
+     "path": "capture_drills.py",
+     "sha256": "c2e605e49559b1539f08d5a98ade79a6556bfc01a5143c96ce06a20c48331dc9"
+    },
+    {
+     "path": "conveyor.py",
+     "sha256": "9a51f01cdb1757a6868e579a12fd3e544d13788c7723d507202ef04547607352"
+    },
+    {
+     "path": "deploy_conveyor.py",
+     "sha256": "73e36cbd3cb9ea55809674b9b58cfaeff3bb972d81b39f421872e38aad8ffc2d"
+    },
+    {
+     "path": "guard_drill.py",
+     "sha256": "bb4f2f15341afbe701fc95e4435919286d22a9c8bd7a9e404d67bad70c4de47a"
+    },
+    {
+     "path": "interrupt_drill_turns.py",
+     "sha256": "6754abf53591f2eeb40ae3c93fa7f44720fdf1ea7ebb8f675c1daa39e8a44daf"
+    },
+    {
+     "path": "kill_drill.py",
+     "sha256": "fbdb8f41f4a96974afbaa8325bb7786322bca5aa77f3eda5e108a9ea252cca25"
+    },
+    {
+     "path": "lane_ctl.py",
+     "sha256": "479345ee07cc9b9a8e60721e3a8948cae74e26c7440a4e6c322414763fb65c7c"
+    },
+    {
+     "path": "ops.py",
+     "sha256": "b8fa5ad8d06a13c43347d724f84a80cf06fa4ac059e8163508151ee8b0b09da5"
+    },
+    {
+     "path": "package-template.json",
+     "sha256": "a7243eb885f6e5a4ce6a79aaa735e874f6cd1dd62c1623f1069fb620959aaa28"
+    },
+    {
+     "path": "register.py",
+     "sha256": "80b4c5e3d2a996fdc55e331a6b069cf9e51febf3d50243baab1ead4513a89d99"
+    },
+    {
+     "path": "stage_drills.py",
+     "sha256": "fd356aa99be56ff085592eb75d440486a44097b7a6be0d723d1bac105f64c4db"
+    },
+    {
+     "path": "stage_files.py",
+     "sha256": "68b8636d217b0ee5df4ddfdeff14e4430dd9980afce7be9b3d4a1d5f34e22e96"
+    },
+    {
+     "path": "verify_deployment.py",
+     "sha256": "c86bd0f07ed366e80f4157116d54f63ac49efb8a9c71bde124d7b0729c541f61"
+    },
+    {
+     "path": "verify_routes.py",
+     "sha256": "57f4d78b9bbd8cb9e68b4129ddbf568424234972acf0c3d7589b2a290979874c"
+    },
+    {
+     "path": "tests/__init__.py",
+     "sha256": "0a2287588aadf8b7c3fea86b98110ceb3a3620769be34adccbf0a670bcfb678a"
+    },
+    {
+     "path": "tests/test_conveyor.py",
+     "sha256": "15dabbcf666512ee16ee401d222d4f332a6aabe5f95ea0f7c7e168c8c43f82e2"
+    },
+    {
+     "path": "tests/test_core_hardening.py",
+     "sha256": "75b308b8b40b6b6661d899d8999147aeed63d7e10c758a47d45a083aa1869a5e"
+    },
+    {
+     "path": "tests/test_grade_independence.py",
+     "sha256": "264e7b3a5026b09d89e610d47415c17c65283cf2724bc56b0af5f911335a47db"
+    },
+    {
+     "path": "tests/test_history.py",
+     "sha256": "217426e3faa71cba19ba0050bce65c93a2caa100b97df26171a7836b6253326b"
+    },
+    {
+     "path": "tests/test_lane_hardening.py",
+     "sha256": "191bad44745c17a98cf32b180864c854e0614524febb813f7167166c67e8e995"
+    },
+    {
+     "path": "tests/test_probe.py",
+     "sha256": "40bffc3b217ae066ec13a2606ee8e8f77b57f7d5b8a7af817c48c9406eb067dc"
+    }
+   ],
+   "result_paths": [
+    "CONVEYOR-C3-2-RESULTS.md",
+    "DEPLOY-MANIFEST.md"
+   ],
+   "timeout_s": 3600
+  },
+  "grade": {
+   "brief_path": "/home/bazzite/agent-browser-prep/conveyor-c3-2/grade-brief.md",
+   "brief_sha256": "d8ffedbd7a6aff12863c688c60a5bfc45021c78dfdf063ad7e08ca60f0eb6446",
+   "dependencies": [
+    {
+     "path": "EVIDENCE-C1-SETTLEMENT.md",
+     "sha256": "fe81d0dde999916273e52b5b46835df8fb1b4c9655fa47fa8fb0fbdadc5c163f"
+    },
+    {
+     "path": "EVIDENCE-C2-SETTLEMENT.md",
+     "sha256": "54e88cba2f235926b079821a88e455801dc5de1e59c1e3623673f2e2313d26ae"
+    },
+    {
+     "path": "EVIDENCE-C3-GRADE.md",
+     "sha256": "c81aa5fd3fd63893ca0be78bb1890b4c8cc32898635c339a91369098e3c4c8b5"
+    },
+    {
+     "path": "README.md",
+     "sha256": "85e7552b45407af6f7dc38de5b7f0b1acf9ef5b490efba35f409e0c03f244135"
+    },
+    {
+     "path": "api_ctl.py",
+     "sha256": "76b61a60eb795d7b3ab4f5e4762b183e406d937e7b9d2631a5f3e611d32fd81a"
+    },
+    {
+     "path": "capture_drills.py",
+     "sha256": "c2e605e49559b1539f08d5a98ade79a6556bfc01a5143c96ce06a20c48331dc9"
+    },
+    {
+     "path": "conveyor.py",
+     "sha256": "9a51f01cdb1757a6868e579a12fd3e544d13788c7723d507202ef04547607352"
+    },
+    {
+     "path": "deploy_conveyor.py",
+     "sha256": "73e36cbd3cb9ea55809674b9b58cfaeff3bb972d81b39f421872e38aad8ffc2d"
+    },
+    {
+     "path": "guard_drill.py",
+     "sha256": "bb4f2f15341afbe701fc95e4435919286d22a9c8bd7a9e404d67bad70c4de47a"
+    },
+    {
+     "path": "interrupt_drill_turns.py",
+     "sha256": "6754abf53591f2eeb40ae3c93fa7f44720fdf1ea7ebb8f675c1daa39e8a44daf"
+    },
+    {
+     "path": "kill_drill.py",
+     "sha256": "fbdb8f41f4a96974afbaa8325bb7786322bca5aa77f3eda5e108a9ea252cca25"
+    },
+    {
+     "path": "lane_ctl.py",
+     "sha256": "479345ee07cc9b9a8e60721e3a8948cae74e26c7440a4e6c322414763fb65c7c"
+    },
+    {
+     "path": "ops.py",
+     "sha256": "b8fa5ad8d06a13c43347d724f84a80cf06fa4ac059e8163508151ee8b0b09da5"
+    },
+    {
+     "path": "package-template.json",
+     "sha256": "a7243eb885f6e5a4ce6a79aaa735e874f6cd1dd62c1623f1069fb620959aaa28"
+    },
+    {
+     "path": "register.py",
+     "sha256": "80b4c5e3d2a996fdc55e331a6b069cf9e51febf3d50243baab1ead4513a89d99"
+    },
+    {
+     "path": "stage_drills.py",
+     "sha256": "fd356aa99be56ff085592eb75d440486a44097b7a6be0d723d1bac105f64c4db"
+    },
+    {
+     "path": "stage_files.py",
+     "sha256": "68b8636d217b0ee5df4ddfdeff14e4430dd9980afce7be9b3d4a1d5f34e22e96"
+    },
+    {
+     "path": "verify_deployment.py",
+     "sha256": "c86bd0f07ed366e80f4157116d54f63ac49efb8a9c71bde124d7b0729c541f61"
+    },
+    {
+     "path": "verify_routes.py",
+     "sha256": "57f4d78b9bbd8cb9e68b4129ddbf568424234972acf0c3d7589b2a290979874c"
+    },
+    {
+     "path": "tests/__init__.py",
+     "sha256": "0a2287588aadf8b7c3fea86b98110ceb3a3620769be34adccbf0a670bcfb678a"
+    },
+    {
+     "path": "tests/test_conveyor.py",
+     "sha256": "15dabbcf666512ee16ee401d222d4f332a6aabe5f95ea0f7c7e168c8c43f82e2"
+    },
+    {
+     "path": "tests/test_core_hardening.py",
+     "sha256": "75b308b8b40b6b6661d899d8999147aeed63d7e10c758a47d45a083aa1869a5e"
+    },
+    {
+     "path": "tests/test_grade_independence.py",
+     "sha256": "264e7b3a5026b09d89e610d47415c17c65283cf2724bc56b0af5f911335a47db"
+    },
+    {
+     "path": "tests/test_history.py",
+     "sha256": "217426e3faa71cba19ba0050bce65c93a2caa100b97df26171a7836b6253326b"
+    },
+    {
+     "path": "tests/test_lane_hardening.py",
+     "sha256": "191bad44745c17a98cf32b180864c854e0614524febb813f7167166c67e8e995"
+    },
+    {
+     "path": "tests/test_probe.py",
+     "sha256": "40bffc3b217ae066ec13a2606ee8e8f77b57f7d5b8a7af817c48c9406eb067dc"
+    }
+   ],
+   "result_paths": [
+    "CONVEYOR-C3-2-GRADE.md"
+   ],
+   "model": "gpt-6-astra",
+   "timeout_s": 3600
+  }
+ }
+}

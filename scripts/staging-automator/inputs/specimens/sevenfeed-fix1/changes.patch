@@ -1,0 +1,139 @@
+diff --git a/conveyor.py b/conveyor.py
+index a7a2635..795f84c 100644
+--- a/conveyor.py
++++ b/conveyor.py
+@@ -2254,7 +2254,7 @@ def _chief_operator_inputs(profile):
+     return receipts, location
+ 
+ 
+-def _chief_observation(raw, machine, chief):
++def _chief_observation(raw, machine, chief, *, enforce_limits=True):
+     home, key = chief_ingest.HOMES[machine, chief]
+     if len(_chief_json(raw)) > _CHIEF_BYTES // 2:
+         raise ValueError('chief snapshot byte limit')
+@@ -2262,7 +2262,7 @@ def _chief_observation(raw, machine, chief):
+     snap = parse(raw, home, key)
+     rows = tuple(snap[k] for k in ('running', 'launches', 'reports'))
+     streams = sorted({r['stream'] for items in rows for r in items.values()})
+-    if len(streams) > 32:
++    if enforce_limits and len(streams) > 32:
+         raise ValueError('chief snapshot stream limit')
+     out = []
+     for stream in streams:
+@@ -2342,7 +2342,7 @@ def _chief_load_checkpoint(location, label, profile, now, *, preview=False):
+     return path, anchor, saved
+ 
+ 
+-def _chief_project(machine, chief, old, snapshot, packages, now):
++def _chief_project(machine, chief, old, snapshot, packages, now, *, enforce_limits=True):
+     # Project against copies only. Apply cannot mutate the live record list or
+     # emit until the complete home has been checked against its receipt.
+     home, _ = chief_ingest.HOMES[machine, chief]
+@@ -2353,7 +2353,7 @@ def _chief_project(machine, chief, old, snapshot, packages, now):
+                if p['package_id'] in identities}
+     prepared = []
+     def capture(rec, state, name, **detail):
+-        if len(prepared) >= _CHIEF_EVENT_LIMIT:
++        if enforce_limits and len(prepared) >= _CHIEF_EVENT_LIMIT:
+             raise ValueError('chief event budget exhausted')
+         previous = rec.get('state', 'queued')
+         ev = {'ts': now, 'event': name, 'previous_state': previous, 'state': state,
+@@ -2644,11 +2644,15 @@ def run_chief_rollout(packages, errors, *, profile, transport=None, now=None, mo
+     retry_left = _CHIEF_RETRY_LIMIT
+     event_left = _CHIEF_EVENT_LIMIT
+     for machine, chief in selected:
+-        if monotonic() >= deadline or event_left <= 0:
++        if monotonic() >= deadline:
+             break
+         label = machine + '-' + chief
+         home_profile = {**profile, **profile['home_overrides'].get((machine, chief), {})}
+         preview = home_profile['ingest'] == 'shadow'
++        # Agy shadow replays retained finishes without advancing a checkpoint.
++        agy_preview = preview and (machine, chief) == chief_ingest.AGY_HOME
++        if event_left <= 0 and not agy_preview:
++            continue
+         tok = _CHIEF_RPC_DEADLINE.set(deadline)
+         try:
+             path, anchor = _chief_checkpoint_paths(location, label)
+@@ -2667,10 +2671,11 @@ def run_chief_rollout(packages, errors, *, profile, transport=None, now=None, mo
+             raw = _chief_collect(home_profile, machine, chief, transport, deadline, monotonic)
+             if raw is None:
+                 raise TimeoutError('chief source continuation pending')
+-            snap, proofs = _chief_observation(raw, machine, chief)
++            snap, proofs = _chief_observation(raw, machine, chief, enforce_limits=not agy_preview)
+             old = saved['snapshot'] if saved else None
+             recent = saved['receipts'] if saved else {}
+-            records, planned = _chief_project(machine, chief, old, snap, indexed.values(), now)
++            records, planned = _chief_project(machine, chief, old, snap, indexed.values(), now,
++                                              enforce_limits=not agy_preview)
+             projected = {pid: records[pid]['state'] for pid, _ in planned}
+             rings = [e['evidence']['chief_ring'] for _, e in planned if 'chief_ring' in e['evidence']]
+             qualified, unqualified = dict(recent), 0
+diff --git a/tests/test_agy_ingest.py b/tests/test_agy_ingest.py
+index fc1ac59..55f0f8d 100644
+--- a/tests/test_agy_ingest.py
++++ b/tests/test_agy_ingest.py
+@@ -146,3 +146,63 @@ class AgyIngestTests(unittest.TestCase):
+ 
+         with patch.object(c.chief_ingest, '_bounded_source_at', side_effect=replace_after_read):
+             self.assertEqual(self.read(), {'unavailable': True})
++
++    def assert_shipped_shadow_previews_retained_finishes(self, count):
++        expected = {c.chief_ingest._id(AGY[1], STAMP): 'built'}
++        rings = [self.log.read_text()]
++        for number in range(1, count):
++            stamp = f'20261117-2100{number:02d}-{10000 + number}'
++            job = self.home / stamp
++            job.mkdir()
++            (job / 'result.txt').write_text('fixture result\n')
++            status = job / 'status.txt'
++            status.write_text(
++                f'STATUS OK job={job} model=account-default effort=medium secs=1 rc=0 session=agy\n')
++            rings.append(c.chief_ingest._line('pc', str(status), 1000 + number))
++            expected[c.chief_ingest._id(AGY[1], stamp)] = 'built'
++        self.log.write_text(''.join(rings))
++
++        shipped = c.CHIEF_ROLLOUT_PROFILE
++        provisioned = provision(self.operator, [], homes=shipped['homes'])
++        profile = dict(shipped, policy=provisioned['policy'])
++        snapshots = {pair: sample(*pair) for pair in c.CHIEF_GEN6_HOMES}
++        for pair, raw in snapshots.items():
++            label = '-'.join(pair)
++            checkpoint, anchor = c._chief_checkpoint_paths(self.operator, label)
++            snapshot, _ = c._chief_observation(raw, *pair)
++            saved = {'generation': 1, 'home': label, 'policy_generation': 6, 'at': NOW,
++                     'snapshot': snapshot, 'receipts': {}, 'operative_reports': {},
++                     'new_ring_authorities': {}}
++            c._chief_write(checkpoint, saved)
++            c._chief_write(anchor, {'generation': 1, 'digest': c._chief_sha(saved)})
++
++        def transport(request):
++            self.assertEqual(request['op'], 'chief-stream-read')
++            pair = request['machine'], request['chief']
++            if pair == AGY:
++                return c.chief_ingest.lane_operation(request)
++            return {'snapshot': snapshots[pair]}
++
++        def state_files():
++            return {p: p.read_bytes() for root in (self.root, self.operator)
++                    for p in root.rglob('*') if p.is_file()}
++
++        before = state_files()
++        packages, errors = [], {}
++        previews = c.run_chief_rollout(packages, errors, profile=profile,
++                                       transport=transport, now=NOW)
++        self.assertEqual(errors, {})
++        (preview,) = previews
++        self.assertEqual(preview['home'], '-'.join(AGY))
++        self.assertEqual(len(preview['records']), count)
++        self.assertEqual(preview['records'], expected)
++        self.assertEqual(preview['rings'], [])
++        self.assertEqual(packages, [])
++        self.assertEqual(list((self.root / 'packages').iterdir()), [])
++        self.assertEqual(state_files(), before)
++
++    def test_shipped_shadow_previews_13_retained_finishes(self):
++        self.assert_shipped_shadow_previews_retained_finishes(13)
++
++    def test_shipped_shadow_previews_33_retained_finishes(self):
++        self.assert_shipped_shadow_previews_retained_finishes(33)

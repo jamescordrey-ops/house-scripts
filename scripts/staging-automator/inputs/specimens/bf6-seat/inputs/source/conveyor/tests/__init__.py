@@ -1,0 +1,1 @@
+"""Scratch-only conveyor checks."""

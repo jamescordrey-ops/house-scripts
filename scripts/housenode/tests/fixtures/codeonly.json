@@ -1,0 +1,35 @@
+{
+  "url": "https://access.example.test/login",
+  "final_url": "https://access.example.test/login",
+  "redirects": [],
+  "title": "Email sign in",
+  "captured_at": "2026-11-09T12:00:00Z",
+  "frames": [],
+  "ax_tree": [
+    {
+      "role": "textbox",
+      "name": "Email"
+    },
+    {
+      "role": "button",
+      "name": "Send code"
+    }
+  ],
+  "forms": [
+    {
+      "action": "/code",
+      "inputs": [
+        {
+          "name": "email",
+          "type": "email",
+          "label": "Email",
+          "autocomplete": "email"
+        }
+      ]
+    }
+  ],
+  "text_sample": "Get a sign-in code by email.",
+  "network": [],
+  "markers": {},
+  "screenshot_taken": false
+}

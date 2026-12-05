@@ -1,0 +1,26 @@
+{
+  "run": 20,
+  "passed": 20,
+  "files": [
+    "EVIDENCE-SOURCE-doorbell-listener.py",
+    "EVIDENCE-SOURCE-doorbell-miss-check.py",
+    "dispatch.py",
+    "lane_watcher.py",
+    "process_control.py",
+    "safety_net.py",
+    "verify_inputs.py",
+    "tests/test_watcher.py",
+    "EVIDENCE-HOOK-chief-block-watch.sh",
+    "EVIDENCE-HOOK-doorbell.sh",
+    "EVIDENCE-HOOK-six-relay-watch.sh",
+    "EVIDENCE-SOURCE-keepalive.sh",
+    "EVIDENCE-SOURCE-run-listener.sh",
+    "EVIDENCE-SOURCE-start-if-down.sh",
+    "dispatch-hook.sh",
+    "doorbell-heartbeat-only.sh",
+    "keepalive.sh",
+    "run-watcher.sh",
+    "start-if-down.sh",
+    "stop-watcher.sh"
+  ]
+}

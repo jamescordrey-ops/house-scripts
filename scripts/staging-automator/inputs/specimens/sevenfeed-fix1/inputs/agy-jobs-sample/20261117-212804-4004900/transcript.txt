@@ -1,0 +1,6 @@
+`Gemini 4 Carbon | agy lane | PC | .agy-inbox-20261117-212804-4004900 | Medium`
+
+- Read staged standing rules ([rules.md](file:///var/home/bazzite/agy-projects/grade-agy-wiring-1/.agy-inbox-20261117-212804-4004900/rules.md), 25 lines, 1958 bytes) and brief ([brief.md](file:///var/home/bazzite/agy-projects/grade-agy-wiring-1/.agy-inbox-20261117-212804-4004900/brief.md), 1 line, 330 bytes).
+- Created [GRADE-PROBE.md](file:///var/home/bazzite/agy-projects/grade-agy-wiring-1/GRADE-PROBE.md) inside the workspace with the sandbox enabled.
+- Self-check verified [GRADE-PROBE.md](file:///var/home/bazzite/agy-projects/grade-agy-wiring-1/GRADE-PROBE.md) contains exactly 2 lines and 46 bytes, each ending in `\n` (line 1: `agy wiring grade probe`; line 2: `WINCHESTER-LANES-AGY-1`).
+- Wrote final summary report to [result.txt](file:///var/home/bazzite/agy-projects/grade-agy-wiring-1/.agy-inbox-20261117-212804-4004900/result.txt). Failures: 0; skipped checks: 0; uninspected evidence: none.

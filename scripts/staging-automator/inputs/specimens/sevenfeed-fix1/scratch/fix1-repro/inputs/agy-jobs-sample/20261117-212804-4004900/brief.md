@@ -1,0 +1,1 @@
+Read the staged standing rules (rules.md) first. Create GRADE-PROBE.md in the named workspace with exactly two lines, each ending with a newline. Line 1 is agy wiring grade probe. Line 2 is the lane marker copied from rules.md. Finish with your summary in result.txt at the path the driver gave you, following the standing rules.

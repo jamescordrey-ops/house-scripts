@@ -1,0 +1,11 @@
+{
+  "package": "auto-grade-dispatch-1",
+  "builder_seat": 2,
+  "grade_brief_path": "/home/bazzite/grades/auto-grade-dispatch-1/grade-brief.md",
+  "grade_staging_dir": "/home/bazzite/grades/auto-grade-dispatch-1",
+  "grade_model": "gpt-6.2-sol",
+  "grade_effort": "medium",
+  "grade_excluded_seats": [2],
+  "landing_instruction": "On ACCEPT: Five lands the watcher change (backup of the live watcher dir first), restarts the follower, runs the live proof from the build brief, records it in NOW.md. On NOT ACCEPT: findings sort per the disposition rules; a fix round opens only for a finding that blocks the launch path or sits in a protected class. See build-brief.md, Follow-on section.",
+  "grade_basis": "Grade brief is written from build-brief.md plus the build results (RESULTS.md / landing packet in this package dir) at grade time."
+}

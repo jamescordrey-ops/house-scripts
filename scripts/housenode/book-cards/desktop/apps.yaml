@@ -1,0 +1,24 @@
+name: "Desktop: Apps launcher"
+surface: desktop
+summary: >-
+  Open James's Apps (Money Dashboard, Hermes, Muse) in the unified Chrome,
+  with Muse in front.
+entry: >-
+  On the PC, run ~/bin/open-trio.py. James opens it from
+  ~/.local/share/applications/Apps.desktop.
+steps:
+  - Make sure the unified Chrome is up on CDP 127.0.0.1:9222. If it is not,
+    open-trio.py starts it itself with systemd-run (self-heal).
+  - For each app, focus-or-open (~/bin/focus-or-open.py) its tab. Money
+    Dashboard is http://127.0.0.1:8909/money-dashboard.html.
+    Hermes is https://bazzite-hh.tail30562a.ts.net/.
+    Muse is https://muse.ai/.
+  - Do them in that order, so Muse ends in front.
+verify: >-
+  List the open tabs over CDP (127.0.0.1:9222, read-only): the three URLs are
+  present and Muse is the active tab.
+quirks:
+  - Focus-or-open reuses a tab that is already open instead of making a
+    second one.
+  - It never closes a tab.
+notes: []

@@ -1,0 +1,1 @@
+STATUS FAIL job=/home/bazzite/agy-jobs/20261117-211258-3957420 model=account-default effort=medium secs=13 rc=0 session=agy reason=result-missing

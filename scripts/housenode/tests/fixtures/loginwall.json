@@ -1,0 +1,47 @@
+{
+  "url": "https://portal.example.test/dashboard",
+  "final_url": "https://portal.example.test/login",
+  "redirects": [
+    "https://portal.example.test/login"
+  ],
+  "title": "Sign in",
+  "captured_at": "2026-11-09T12:00:00Z",
+  "frames": [],
+  "ax_tree": [
+    {
+      "role": "textbox",
+      "name": "Email"
+    },
+    {
+      "role": "textbox",
+      "name": "Password"
+    },
+    {
+      "role": "button",
+      "name": "Sign in"
+    }
+  ],
+  "forms": [
+    {
+      "action": "/login",
+      "inputs": [
+        {
+          "name": "email",
+          "type": "email",
+          "label": "Email",
+          "autocomplete": "email"
+        },
+        {
+          "name": "password",
+          "type": "password",
+          "label": "Password",
+          "autocomplete": "current-password"
+        }
+      ]
+    }
+  ],
+  "text_sample": "Please sign in to access your dashboard.",
+  "network": [],
+  "markers": {},
+  "screenshot_taken": false
+}

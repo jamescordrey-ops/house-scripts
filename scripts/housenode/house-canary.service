@@ -1,0 +1,7 @@
+[Unit]
+Description=House canary (daily check that sign-in still behaves)
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/lib/housenode/canary.py --live

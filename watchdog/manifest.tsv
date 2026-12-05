@@ -1,0 +1,20 @@
+# Golden watchdog manifest: live path <TAB> repo-relative path <TAB> mode (octal)
+# Files listed here are restored from the golden copy whenever they drift.
+# Data files (state, mix.m3u, logs, run.conf) are NOT listed: they are meant to change.
+# pc-shield/aio_search.py is golden in the repo but not watched here: the
+# watchdog runs on the ThinkCentre and cannot restore a file on the PC.
+/srv/shield-cue/cue.sh	shield-cue/cue.sh	751
+/srv/shield-cue/fire_first.sh	shield-cue/fire_first.sh	700
+/srv/archive/audiobook-stack/rmab-autofix.py	audiobook-stack/rmab-autofix.py	700
+# Shield playback v2 (promoted 2026-11-22): ThinkCentre runner files are
+# watched; the PC resolver (~/shield-agent-v2) is golden in the repo but
+# not watched, same as pc-shield/aio_search.py: the watchdog runs on the
+# ThinkCentre and cannot restore a file on the PC.
+/srv/archive/shield-agent/release-v2/shield_agent.py	scripts/shield-agent-v2/shield_agent.py	700
+/srv/archive/shield-agent/release-v2/agent_playlist.py	scripts/shield-agent-v2/agent_playlist.py	700
+/srv/archive/shield-agent/release-v2/agent_remux.py	scripts/shield-agent-v2/agent_remux.py	700
+/srv/archive/shield-agent/release-v2/attach_playlist.py	scripts/shield-agent-v2/attach_playlist.py	700
+/srv/archive/shield-agent/release-v2/cue.py	scripts/shield-agent-v2/cue.py	644
+/srv/archive/shield-agent/release-v2/playback.py	scripts/shield-agent-v2/playback.py	644
+/srv/archive/shield-agent/release-v2/remux.py	scripts/shield-agent-v2/remux.py	644
+/srv/archive/shield-agent/release-v2/search.py	scripts/shield-agent-v2/search.py	644

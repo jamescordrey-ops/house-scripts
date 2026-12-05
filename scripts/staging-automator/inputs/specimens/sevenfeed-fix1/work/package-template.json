@@ -1,0 +1,47 @@
+{
+  "package_id": "first-package-ID-from-Five",
+  "driver": "windmill",
+  "brief_path": "/home/bazzite/PACKAGE-WORK-DIR/build-brief.md",
+  "work_dir": "/home/bazzite/PACKAGE-WORK-DIR",
+  "machine": "handheld",
+  "sandbox": "workspace-write",
+  "seat_pool": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "timeout_s": 1800,
+  "grade_follows": true,
+  "state": "queued",
+  "work_orders": {
+    "build": {
+      "brief_path": "/home/bazzite/PACKAGE-WORK-DIR/build-brief.md",
+      "brief_sha256": "REPLACE_WITH_SHA256_OF_EXACT_BRIEF_BYTES",
+      "dependencies": [
+        {
+          "path": "dependency.txt",
+          "sha256": "REPLACE_WITH_SHA256_OF_EXACT_DEPENDENCY_BYTES"
+        }
+      ],
+      "result_paths": [
+        "build-results.md"
+      ]
+    },
+    "grade": {
+      "brief_path": "/home/bazzite/PACKAGE-WORK-DIR/grade-brief.md",
+      "brief_sha256": "REPLACE_WITH_SHA256_OF_EXACT_BRIEF_BYTES",
+      "dependencies": [
+        {
+          "path": "dependency.txt",
+          "sha256": "REPLACE_WITH_SHA256_OF_EXACT_DEPENDENCY_BYTES"
+        }
+      ],
+      "result_paths": [
+        "findings.md"
+      ]
+    }
+  }
+}

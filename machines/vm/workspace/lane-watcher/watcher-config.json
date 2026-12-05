@@ -1,0 +1,262 @@
+{
+  "shadow": false,
+  "restock_enabled": true,
+  "cutover": true,
+  "hooks_transferred": true,
+  "poll_seconds": 30,
+  "mechanical": true,
+  "cycle_seconds": 60,
+  "sources": [
+    {
+      "id": "pclinux-ts/claude-jobs",
+      "host": "pclinux-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/claude-jobs"
+    },
+    {
+      "id": "pclinux-ts/codex-jobs",
+      "host": "pclinux-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/codex-jobs",
+      "grade_builder_seat": 1
+    },
+    {
+      "id": "pclinux-ts/codex-jobs-seat1",
+      "host": "pclinux-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/codex-jobs-seat1",
+      "grade_builder_seat": 1
+    },
+    {
+      "id": "pclinux-ts/codex-jobs-seat2",
+      "host": "pclinux-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/codex-jobs-seat2",
+      "grade_builder_seat": 2
+    },
+    {
+      "id": "pclinux-ts/codex-jobs-seat3",
+      "host": "pclinux-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/codex-jobs-seat3",
+      "grade_builder_seat": 3
+    },
+    {
+      "id": "pclinux-ts/codex-jobs-seat4",
+      "host": "pclinux-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/codex-jobs-seat4",
+      "grade_builder_seat": 4
+    },
+    {
+      "id": "pclinux-ts/codex-jobs-seat5",
+      "host": "pclinux-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/codex-jobs-seat5",
+      "grade_builder_seat": 5
+    },
+    {
+      "id": "pclinux-ts/codex-jobs-seat6",
+      "host": "pclinux-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/codex-jobs-seat6",
+      "grade_builder_seat": 6
+    },
+    {
+      "id": "pclinux-ts/codex-jobs-seat7",
+      "host": "pclinux-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/codex-jobs-seat7",
+      "grade_builder_seat": 7
+    },
+    {
+      "id": "pclinux-ts/chief",
+      "host": "pclinux-ts",
+      "kind": "chief",
+      "path": "/home/bazzite/chief"
+    },
+    {
+      "id": "handheld-ts/claude-jobs",
+      "host": "handheld-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/claude-jobs"
+    },
+    {
+      "id": "handheld-ts/codex-jobs",
+      "host": "handheld-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/codex-jobs",
+      "grade_builder_seat": 1
+    },
+    {
+      "id": "handheld-ts/codex-jobs-seat1",
+      "host": "handheld-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/codex-jobs-seat1",
+      "grade_builder_seat": 1
+    },
+    {
+      "id": "handheld-ts/codex-jobs-seat2",
+      "host": "handheld-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/codex-jobs-seat2",
+      "grade_builder_seat": 2
+    },
+    {
+      "id": "handheld-ts/codex-jobs-seat3",
+      "host": "handheld-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/codex-jobs-seat3",
+      "grade_builder_seat": 3
+    },
+    {
+      "id": "handheld-ts/codex-jobs-seat4",
+      "host": "handheld-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/codex-jobs-seat4",
+      "grade_builder_seat": 4
+    },
+    {
+      "id": "handheld-ts/codex-jobs-seat5",
+      "host": "handheld-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/codex-jobs-seat5",
+      "grade_builder_seat": 5
+    },
+    {
+      "id": "handheld-ts/codex-jobs-seat6",
+      "host": "handheld-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/codex-jobs-seat6",
+      "grade_builder_seat": 6
+    },
+    {
+      "id": "handheld-ts/codex-jobs-seat7",
+      "host": "handheld-ts",
+      "kind": "jobs",
+      "path": "/home/bazzite/codex-jobs-seat7",
+      "grade_builder_seat": 7
+    },
+    {
+      "id": "handheld-ts/chief-seven",
+      "host": "handheld-ts",
+      "kind": "chief",
+      "path": "/home/bazzite/chief-seven"
+    },
+    {
+      "id": "conveyor",
+      "kind": "conveyor",
+      "host": "thinkcentre-ts",
+      "sudo": true,
+      "path": "/srv/archive/windmill-stack/pilot/conveyor/packages"
+    },
+    {
+      "id": "sweep-alert",
+      "kind": "alert",
+      "host": "thinkcentre-ts",
+      "sudo": true,
+      "path": "/var/lib/doorbell/lane-sweep.alert"
+    },
+    {
+      "id": "listener",
+      "kind": "listener",
+      "path": "~/.local/state/doorbell-watcher/listener-state.json"
+    },
+    {
+      "id": "six",
+      "kind": "relay"
+    },
+    {
+      "id": "handheld-miss",
+      "kind": "miss",
+      "host": "handheld-ts",
+      "sudo": true,
+      "label": "handheld",
+      "log": "/var/log/doorbell/ring.log",
+      "watermark": "/var/lib/doorbell/handheld-miss.watermark",
+      "checker": "/usr/local/bin/doorbell-miss-check.py",
+      "roots": [
+        "/home/bazzite/claude-jobs",
+        "/var/home/hermes/agent-browser-phase1",
+        "/home/bazzite/codex-jobs",
+        "/home/bazzite/codex-jobs-seat2",
+        "/home/bazzite/codex-jobs-seat3",
+        "/home/bazzite/codex-jobs-seat4",
+        "/home/bazzite/codex-jobs-seat5"
+      ],
+      "names": [
+        "usage.json",
+        "status.txt"
+      ],
+      "interval": 900
+    },
+    {
+      "id": "pc-miss",
+      "kind": "miss",
+      "host": "pclinux-ts",
+      "sudo": false,
+      "label": "pc",
+      "log": "/home/bazzite/.local/state/doorbell/ring.log",
+      "watermark": "/home/bazzite/.local/state/doorbell/pc-miss.watermark",
+      "checker": "/home/bazzite/.local/bin/doorbell-miss-check.py",
+      "roots": [
+        "/home/bazzite/claude-jobs",
+        "/home/bazzite/codex-jobs",
+        "/home/bazzite/codex-jobs-seat2",
+        "/home/bazzite/codex-jobs-seat3",
+        "/home/bazzite/codex-jobs-seat4",
+        "/home/bazzite/codex-jobs-seat5"
+      ],
+      "names": [
+        "status.txt"
+      ],
+      "interval": 900
+    }
+  ],
+  "pools": [
+    {
+      "kind": "pool",
+      "host": "handheld-ts",
+      "path": "/home/bazzite/.codex/sessions"
+    },
+    {
+      "kind": "pool",
+      "host": "pclinux-ts",
+      "path": "/home/bazzite/.codex/sessions"
+    }
+  ],
+  "allowance": {
+    "kind": "json",
+    "host": "handheld-ts",
+    "path": "/home/bazzite/chief/allowance-handheld.json"
+  },
+  "grade_dispatch": {
+    "enabled": true,
+    "home": "/home/bazzite",
+    "seats": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "staging_root": "/home/bazzite/grades",
+    "observer_base": "/home/hatch/workspace/goals/verification-upgrade/checklist-pilot/trusted-base",
+    "observer_pins": {
+      "checklist/observe.py": "c7dcdebcf137cb3e97209829e2bede6a7fef0f30413c6f56b4ccf6e5a2d05e72",
+      "checklist/rules.json": "ab7c39b31cc7d6943dad20a6d89678b4ae2c50643092d439047277f702930b21"
+    },
+    "now_path": "~/workspace/NOW.md",
+    "verify_seconds": 120
+  },
+  "fix_route": {
+    "enabled": true,
+    "packages_root": "/home/bazzite/packages",
+    "automator": "/home/bazzite/house-scripts/scripts/staging-automator/tool/stage_package.py",
+    "builder_model": "gpt-6.2-sol",
+    "builder_effort": "medium",
+    "build_timeout": 3600
+  }
+}

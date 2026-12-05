@@ -1,0 +1,1 @@
+STATUS OK job=/home/bazzite/agy-jobs/20261117-213817-4039868 model=account-default effort=medium secs=42 rc=0 session=agy

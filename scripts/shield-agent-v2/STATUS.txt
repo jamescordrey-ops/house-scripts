@@ -1,0 +1,16 @@
+DONE
+
+Follow-up: v2 is now the normal playback route, the dashboard Stop Watcher controls v2, and the legacy service is blocked by a reversible systemd condition. See FIVE-HANDOFF.md for the updated deployment, 78-test self-check, live stop and reattach proof, and the remaining live buffered-stop check. The earlier build evidence below is retained for reference.
+
+Hermes installed Shield playback v2 alongside the legacy setup. Five: review and promote through Git and the golden workflow. No Git commit, golden-file change, service replacement, firewall change, or audio setting change was made.
+
+Installed: Bazzite PC ~/shield-agent-v2 (resolver); ThinkCentre /srv/archive/shield-agent/release-v2/shield_agent.py (runner). AGENT-PLAYBACK.md has the agent commands and rollback. Return to the unchanged legacy commands to roll back. State and spool are separate from goldens.
+
+Self-check evidence:
+- Local `python3 -B -W error -m unittest discover`: 74 run, 73 passed, one legacy desktop VLC dependency skip, zero failures. Includes direct routing, natural advance, pause/stop without advance, range and seek tests.
+- Installed PC and ThinkCentre source hashes matched the workspace. The installed resolver-to-runner pipe validated a two-episode direct playlist. The installed CLI dry-run routed the 57.7 GB fixture manifest to buffered.
+- Live installed playlist: Archer S1E8 played directly. After seeking near the end, Just Player finished the episode; the runner reported `queue-loaded`, 2 of 2. The Shield identified S1E9 and reported PLAYING. A separate check canceled a pending handoff at 1 of 2. Cueing needs the exact Just Player title and measured duration for every nonfinal item.
+- Live buffered remux: Just Player loaded the 57,715,936,267-byte 4K The Dark Knight through the ThinkCentre buffer. The Shield presented new video frames at startup. After a seek, its media state went from BUFFERING at 4,677,298 ms to PLAYING at 4,677,333 ms, with new video frames and an established Shield connection to ThinkCentre port 8901. The live-tested remux modules matched the installed files byte for byte. This was a startup and seek test, not a full movie playthrough. Audible output and receiver passthrough were not physically confirmed. No timing speedup is claimed.
+- Prior transport check: Shield requested 4,096 bytes and got HTTP 206 with the exact matching bytes; a non-Shield connection was denied. The large-remux test was stopped deliberately. Port 8901 closed, the temporary spool was released, the watchdog was active, and the ThinkCentre golden checkout remained at its original revision.
+
+Five owns the house-scripts commit, golden sync/activation, post-promotion playback and watchdog verification. Use the source package, not the private live test manifests.

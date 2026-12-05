@@ -1,0 +1,18 @@
+{
+  "build-brief.md": "build-brief.md",
+  "grade-brief.md": "grade-brief.md",
+  "RESULTS.md": "RESULTS.md",
+  "GRADE-DISPATCH-CHANGED.sha256": "GRADE-DISPATCH-CHANGED.sha256",
+  "grade-inputs.json": "grade-inputs.json",
+  "OPERATOR-NOTE.md": "OPERATOR-NOTE.md",
+  "lane_watcher.py": "lane_watcher.py",
+  "grade_dispatcher.py": "grade_dispatcher.py",
+  "grade_host.py": "grade_host.py",
+  "safety_net.py": "safety_net.py",
+  "dispatch.py": "dispatch.py",
+  "watcher-config.json": "watcher-config.json",
+  "follow-on.json": "follow-on.json",
+  "tests": "tests",
+  "fixtures": "fixtures",
+  "EVIDENCE-observer-smoke.md": "EVIDENCE-observer-smoke.md"
+}

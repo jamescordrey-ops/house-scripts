@@ -1,0 +1,7 @@
+baseline-established: 435/435 passed, 0 failures, 0 errors, 0 skips
+fixed-established: 435/435 passed, 0 failures, 0 errors, 0 skips
+baseline-discovery: 443/443 passed, 0 failures, 0 errors, 0 skips
+fixed-discovery: 445/445 passed, 0 failures, 0 errors, 0 skips
+fixed-agy: 10/10 passed, 0 failures, 0 errors, 0 skips
+PASS established IDs/outcomes identical, all 443 baseline discovery IDs/outcomes retained
+PASS discovery additions are exactly the two new agy fixtures, focused run covers all ten agy IDs

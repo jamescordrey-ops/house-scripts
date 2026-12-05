@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>My Desktop</title>
+<link rel="icon" href="data:,">
+<style>
+  /* iOS/WKWebView gesture lockdown (round 3): no text selection, no
+     long-press callout, no tap highlight, no scroll/zoom gestures
+     anywhere on the page, the Refresh button included. On the phone a
+     long hold was selecting the word "Refresh" and popping the iOS
+     Copy/Look Up callout, eating the touch before the page saw it. */
+  * { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+      -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; padding:0; height:100%; background:#000; overflow:hidden;
+               overscroll-behavior:none;
+               -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  #viewport {
+    position:absolute; width:100%; height:100%; overflow:hidden; box-sizing:border-box;
+    display:grid; grid-template:"picture" minmax(0,1fr) "strip" auto "typing" auto / minmax(0,1fr);
+    padding-bottom:var(--host-bottom, 0px); background:#232527;
+  }
+  #pictureRoom { grid-area:picture; position:relative; min-height:0; min-width:0; }
+  #pictureRoom.has-pad::after {
+    content:""; position:absolute; top:var(--picture-height); left:0; right:0;
+    border-top:1px solid #484b4e; pointer-events:none;
+  }
+  #frameLayer { position:absolute; inset:0 0 auto; overflow:hidden; z-index:2; pointer-events:none; background:#000; }
+  #viewport[data-typing-dock] #frameLayer { top:auto; bottom:0; }
+  #viewport[data-typing-dock] #pictureRoom.has-pad::after { top:auto; bottom:var(--picture-height); }
+  #v { position:absolute; inset:0; width:100%; height:100%; z-index:0;
+       object-fit:contain; pointer-events:none;
+       transform:translateZ(0) rotate(var(--frame-rotation, 0deg)) scale(var(--paint-scale, 1)); }
+  /* Canvas remains the default presentation surface for WKWebView. */
+  #cv { position:absolute; inset:0; width:100%; height:100%; z-index:2; background:#000;
+        transform:translateZ(0); will-change:transform; pointer-events:none;
+        -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  #stats { position:absolute; left:8px; bottom:8px; color:#cfc; background:rgba(0,0,0,.55);
+           font:12px/1.5 monospace; padding:4px 8px; border-radius:6px; pointer-events:none;
+           -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  #msg { position:absolute; z-index:5; top:8px; right:8px; color:#fff; background:rgba(0,0,0,.55);
+         font:13px sans-serif; padding:4px 8px; border-radius:6px; pointer-events:none;
+         -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  /* hold cue: ring at the touch point; fills over the 350ms hold wait,
+     turns green when drag mode is armed */
+  /* round 5: dedicated hit target for ALL touch/pointer input. It sits
+     above the video (a <video> element in WKWebView is a media layer
+     that can swallow or reroute touches) and below the cue/Refresh. */
+  #inputLayer { position:absolute; inset:0; z-index:4; touch-action:none;
+       -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  #cue { position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px;
+         border-radius:50%; border:3px solid rgba(255,255,255,.35);
+         border-top-color:rgba(255,255,255,.35);
+         pointer-events:none; opacity:0; z-index:5;
+         transform:rotate(-90deg);
+         -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  #cue.fill { border-top-color:#fff; border-right-color:#fff;
+              border-bottom-color:#fff; border-left-color:#fff;
+              transition:border-color .35s linear; }
+  #cue.armed { border-color:#4dff88; background:rgba(77,255,136,.15);
+               transition:none; }
+  #controls {
+    grid-area:strip; z-index:6; position:relative; display:grid; place-items:center;
+    background:#191b1d;
+  }
+  #strip { display:flex; position:relative; align-items:stretch; justify-content:center;
+           gap:4px; padding:4px; box-sizing:border-box; max-width:100%; }
+  #strip button, #recoverBtn {
+    box-sizing:border-box; min-width:44px; min-height:44px; margin:0;
+    font:500 14px/1.15 sans-serif; color:#f3f4f4; background:#303335;
+    border:1px solid #555a5d; border-radius:8px; padding:4px 9px;
+    touch-action:manipulation; cursor:pointer;
+  }
+  #strip button:active, #recoverBtn:active { background:#51585a; }
+  #strip button:is([aria-pressed="true"],[aria-expanded="true"]) { border-color:#82c8a0; }
+  #zoomBtn span { display:block; font-size:11px; }
+  #moreWrap { position:relative; display:flex; }
+  #moreMenu {
+    position:absolute; right:0; bottom:calc(100% + 6px); display:grid; gap:4px;
+    padding:4px; background:#191b1d; border:1px solid #555a5d; border-radius:10px;
+  }
+  .setting { display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding-inline:6px; font:14px system-ui,sans-serif; color:white; white-space:nowrap; }
+  #dpi { min-height:44px; min-width:44px; font:inherit; color:inherit; background:#303335; border-radius:6px; }
+  #rateStatus { font:13px/1.3 system-ui,sans-serif; color:#ddd; max-width:170px; padding:4px; }
+  #rateStatus:empty { display:none; }
+  #moreMenu { max-height:min(310px,60vh); overflow:auto; overscroll-behavior:contain; }
+  #moreMenu[hidden], #recoverBtn[hidden], #typing[hidden] { display:none; }
+  #recoverBtn { position:absolute; top:6px; left:6px; z-index:6; }
+  #typing {
+    grid-area:typing; z-index:7; min-height:0; box-sizing:border-box; justify-self:center;
+    width:max-content; max-width:calc(100% - 12px); max-height:var(--typing-max-height);
+    display:flex; flex-direction:column; color:white; font:14px sans-serif;
+  }
+  #viewport[data-layout="landscape"] {
+    grid-template:"picture strip" minmax(0,1fr) "typing strip" auto / minmax(0,1fr) 86px;
+    padding-bottom:0; background:#000;
+  }
+  #viewport[data-layout="landscape"] #typing { margin-bottom:var(--host-bottom); }
+  #viewport[data-layout="landscape"] #controls { padding-bottom:var(--host-bottom); }
+  /* The tray reads in desktop coordinates. Its width on the phone is the
+     unrotated form height, including wrapped keys and delivery status. */
+  #viewport[data-layout="rotated"] {
+    background:#000;
+    grid-template:"typing picture" minmax(0,1fr) "typing strip" 62px / var(--tray-cross,0px) minmax(0,1fr);
+  }
+  #viewport[data-turn="-90"] {
+    grid-template:"picture typing" minmax(0,1fr) "strip typing" 62px / minmax(0,1fr) var(--tray-cross,0px);
+  }
+  #viewport[data-layout="rotated"] #typing {
+    position:relative; align-self:stretch; justify-self:stretch;
+    width:auto; max-width:none; max-height:none; min-width:0;
+  }
+  #viewport[data-layout="rotated"] #typePanel {
+    position:absolute; top:0; left:100%; box-sizing:border-box;
+    width:var(--tray-length); max-height:var(--tray-cross-limit);
+    transform-origin:0 0; transform:rotate(var(--strip-angle));
+  }
+  #viewport[data-turn="-90"] #typePanel { left:0; top:100%; }
+  #viewport[data-layout="rotated"] #controls { height:62px; }
+  #viewport[data-layout="rotated"] #strip {
+    position:absolute; left:50%; top:50%;
+    transform:translate(-50%, -50%) rotate(var(--strip-angle));
+  }
+  #viewport:not([data-layout="portrait"]) #strip { flex-direction:column; width:86px; }
+  #viewport[data-layout="rotated"] #strip { width:62px; }
+  #viewport[data-layout="rotated"] #strip button { padding-inline:3px; }
+  #viewport:not([data-layout="portrait"]) #moreWrap > button { width:100%; }
+  #viewport:not([data-layout="portrait"]) #moreMenu { right:calc(100% + 6px); bottom:0; }
+  /* A short landscape keyboard viewport cannot fit the four-button side rail. */
+  #viewport[data-short-landscape] {
+    grid-template:"picture strip typing" minmax(0,1fr) / minmax(0,1fr) auto min(44%, 380px);
+  }
+  #viewport[data-short-landscape] #strip { display:grid; grid-template-columns:auto auto; width:auto; }
+  #viewport[data-short-landscape] #typing { align-self:end; max-height:100%; }
+  #viewport[data-turn="-90"] #moreMenu { right:auto; left:calc(100% + 6px); }
+  @media (max-width:300px) {
+    #strip > button, #strip #moreBtn { padding:4px; }
+  }
+  #typing button, #typing textarea {
+    color:#fff; background:#222; border:1px solid #888; border-radius:6px;
+    font:inherit; min-height:32px; box-sizing:border-box;
+  }
+  #typing button { padding:4px 9px; touch-action:manipulation; }
+  #typing button:disabled { opacity:.55; }
+  #typePanel { padding:6px; background:#161616; border-radius:6px;
+               min-height:0; overflow:auto; overscroll-behavior:contain; touch-action:pan-y; }
+  #typePanel form, #specialKeys { display:flex; gap:4px; flex-wrap:wrap; }
+  #typePanel textarea {
+    flex:1; min-width:8ch; padding:5px; resize:none; font-size:16px;
+    user-select:text; -webkit-user-select:text; -webkit-touch-callout:default;
+  }
+  #specialKeys { margin-top:4px; }
+  #keyBed { display:grid; gap:5px; margin-top:9px; }
+  #keyBed[hidden] { display:none; }
+  .keyRow { display:flex; gap:3px; justify-content:center; }
+  #keyBed button {
+    flex:1 1 0; min-width:0; min-height:var(--key-height,42px); padding:1px;
+    font:500 18px/1 system-ui,sans-serif; color:#f6f6f6; background:#42464a;
+    border:0; border-radius:5px; box-shadow:0 1px 0 #0b0c0c;
+  }
+  #keyBed[data-mode="letters"] .keyRow:nth-child(2) { padding-inline:4%; }
+  #viewport[data-custom-typing][data-layout="portrait"] { --key-height:clamp(42px,6.7vh,54px); }
+  #keyBed button[data-keycap="done"] { background:#33483b; font-size:15px; }
+  #keyBed button:active, #keyBed [aria-pressed="true"] { background:#a9d8bd; color:#101912; }
+  #keyBed button[data-keycap="space"] { flex:5; }
+  #keyBed button:is([data-keycap="space"],[data-keycap="newline"]) { font-size:15px; }
+  #keyBed button:is([data-keycap="erase"],[data-keycap="shift"]) { flex:1.35; }
+  #viewport[data-custom-typing] #typing { width:min(100%,760px); max-width:100%; }
+  #viewport[data-custom-typing] #typePanel { padding:7px 5px; background:#232527; }
+  #viewport[data-custom-typing] #sendText { background:#33483b; border-color:#688a73; }
+  #viewport[data-custom-typing]:not([data-layout="portrait"]) { --key-height:32px; }
+  #viewport[data-custom-typing][data-layout="rotated"] #typing { width:auto; }
+  #viewport[data-custom-typing][data-layout="rotated"] {
+    grid-template-rows:minmax(0,1fr) 108px;
+  }
+  #viewport[data-custom-typing][data-layout="rotated"] #controls { height:auto; }
+  #viewport[data-custom-typing][data-layout="rotated"] #strip {
+    display:grid; grid-template-columns:repeat(2, 48px); width:auto;
+  }
+  #viewport[data-custom-typing][data-layout="landscape"] {
+    grid-template:"picture typing" minmax(0,1fr) "strip typing" auto / minmax(0,1fr) minmax(0,55%);
+    padding-bottom:var(--host-bottom);
+  }
+  #viewport[data-custom-typing][data-layout="landscape"] #typing { align-self:end; margin:0; }
+  #viewport[data-custom-typing][data-layout="landscape"] #controls { padding:0; }
+  #viewport[data-custom-typing][data-layout="landscape"] #strip { flex-direction:row; width:auto; }
+  #viewport[data-custom-typing][data-layout="landscape"] #moreMenu { right:0; bottom:calc(100% + 6px); }
+  #typeStatus:empty { display:none; }
+</style>
+</head>
+<body>
+<div id="viewport">
+<div id="pictureRoom">
+  <div id="frameLayer">
+    <video id="v" autoplay playsinline muted></video>
+    <canvas id="cv"></canvas>
+  </div>
+</div>
+<div id="inputLayer"></div>
+<div id="cue"></div>
+<button id="recoverBtn" type="button" hidden>Refresh</button>
+<div id="controls">
+  <div id="strip" role="group" aria-label="Desktop controls">
+    <button id="typeBtn" type="button" aria-controls="typePanel" aria-expanded="false">Type on PC</button>
+    <button id="zoomBtn" type="button" aria-pressed="false">Zoom</button>
+    <button id="rotateBtn" type="button" aria-pressed="false">Rotate</button>
+    <div id="moreWrap">
+      <button id="moreBtn" type="button" aria-controls="moreMenu" aria-expanded="false">More</button>
+      <div id="moreMenu" hidden>
+        <button id="refreshBtn" type="button">Refresh</button>
+        <label class="setting" for="dpi">Mouse DPI
+          <select id="dpi" aria-label="Mouse DPI"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+        </label>
+        <button id="fpsBtn" type="button" aria-pressed="false" disabled>60 fps</button>
+        <div id="rateStatus" role="status"></div>
+        <button id="statsBtn" type="button" aria-pressed="false">Stats</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="typing" hidden>
+  <div id="typePanel" tabindex="-1" hidden>
+    <form id="typeForm">
+      <textarea id="typeText" rows="1" maxlength="240" aria-label="Text to send to PC" placeholder="Text to send"></textarea>
+      <button id="sendText" type="submit">Send</button>
+    </form>
+    <div id="specialKeys">
+      <button type="button" data-key="Enter">Enter</button>
+      <button type="button" data-key="Esc">Esc</button>
+      <button type="button" data-key="Backspace">Backspace</button>
+      <button type="button" data-key="ArrowUp" aria-label="Up arrow">↑</button>
+      <button type="button" data-key="ArrowDown" aria-label="Down arrow">↓</button>
+      <button type="button" data-key="ArrowLeft" aria-label="Left arrow">←</button>
+      <button type="button" data-key="ArrowRight" aria-label="Right arrow">→</button>
+    </div>
+    <div id="keyBed" role="group" aria-label="Typing keyboard" hidden></div>
+    <div id="typeStatus" role="status"></div>
+  </div>
+</div>
+<div id="msg">connecting...</div>
+<div id="stats">stats: starting</div>
+</div>
+<style>
+/* The stats renderer owns the overlay's visibility and contents. */
+#stats { position:absolute !important; left:8px !important; right:auto !important;
+         top:0 !important;
+         bottom:auto !important;
+         z-index:5 !important; display:none !important;
+         visibility:visible !important; opacity:1 !important;
+         width:auto !important; height:auto !important;
+         max-width:calc(100% - 16px) !important;
+         box-sizing:border-box !important; overflow-wrap:anywhere;
+         color:#cfc !important; background:rgba(0,0,0,.72) !important;
+         font:12px/1.5 monospace !important; padding:4px 8px !important;
+         border-radius:6px !important; pointer-events:none !important;
+         -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+</style>
+<script>
+/* Round 9: the stats line has its OWN tiny script, defined BEFORE the
+   main viewer script, and it is the only code that ever writes the
+   #stats element. The main script only publishes plain fields into
+   window.__stats; this block renders them on a 500ms timer inside
+   its own try/catch. No exception anywhere else on the page (WebRTC
+   setup, canvas, input) can stop this block, and this block cannot
+   throw on a missing field: every read goes through a default.
+   Failure mode this kills: b8 on the real iPhone ran the full stack
+   (the server log shows peers negotiating and input messages
+   arriving) yet the stats line NEVER appeared — a single throw in
+   the shared 500ms interval, or the interval's own death, took the
+   only renderer with it. Now even a page whose main script dies on
+   its first line still shows this line, with the build tag and the
+   error text itself. */
+window.__stats = {state: 'boot'};
+window.__noteErr = function (where, e) {
+  try {
+    var m = (e && (e.name || e.message)) ? String(e.name || '') + ':' +
+      String(e.message || e) : String(e);
+    window.__stats.err = (where + ' ' + m).slice(0, 90);
+    window.__stats.errn = (window.__stats.errn || 0) + 1;
+  } catch (x) {}
+};
+window.addEventListener('error', function (ev) {
+  window.__noteErr('onerror', ev.error || ev.message || 'error');
+});
+window.addEventListener('unhandledrejection', function (ev) {
+  window.__noteErr('unhandled', ev.reason);
+});
+setInterval(function () {
+  try {
+    var el = document.getElementById('stats');
+    if (!el) return;
+    /* b15: visibility lives here, with the element's owner (see
+       the stylesheet note). Inline important priority overrides
+       the stylesheet's !important default in both directions. */
+    el.style.setProperty('display',
+      window.__statsShow ? 'block' : 'none', 'important');
+    var s = window.__stats || {};
+    var d = function (k, v) { return (s[k] === undefined || s[k] === null) ? v : s[k]; };
+    var vis = '-';
+    try { var r0 = el.getBoundingClientRect();
+          vis = Math.round(r0.width) + 'x' + Math.round(r0.height) + '@' +
+                Math.round(r0.left) + ',' + Math.round(r0.top); } catch (e) {}
+    var txt = 'fps: ' + d('fps', '-') + '  res: ' + d('res', '-x-') +
+      '  | ' + d('build', 'b27') + ' dec: ' + d('dec', 0) +
+      '  | in: ' + d('inLast', '-') + '/' + d('inOwner', '-') +
+      ' sent: ' + d('sent', 0) + ' ws: ' + d('ws', '-') +
+      (s.play ? ' play: ' + s.play : '') +
+      ' raw: ' + d('rawLast', '-') + '@' + d('rawT', 0) + 's#' + d('rawN', 0) +
+      ' geo: ' + d('geo', '-') + ' surf: ' + d('surf', '-') +
+      ' rs: ' + d('rs', '-') + ' zm' + d('zm', 0) +
+      ' cv: ' + d('cv', 0) +
+      ' pr: ' + d('probe', '-') +
+      ' vis: ' + vis +
+      ' st: ' + d('state', '?') +
+      (s.err ? ' err: ' + s.err : '');
+    if (el.textContent !== txt) el.textContent = txt;
+  } catch (e) { /* the renderer must never die */ }
+}, 500);
+</script>
+<script>
+const BUILD = 'round2-phone';
+const video = document.getElementById('v');
+const viewport = document.getElementById('viewport');
+const controls = document.getElementById('controls');
+const pictureRoom = document.getElementById('pictureRoom');
+const moreBtn = document.getElementById('moreBtn');
+const moreMenu = document.getElementById('moreMenu');
+const recoverBtn = document.getElementById('recoverBtn');
+function setMore(open) {
+  moreMenu.hidden = !open;
+  moreBtn.setAttribute('aria-expanded', String(open));
+}
+moreBtn.addEventListener('click', () => setMore(moreMenu.hidden));
+document.addEventListener('pointerdown', e => {
+  if (!moreMenu.hidden && !e.target.closest('#moreWrap')) setMore(false);
+}, {capture:true});
+document.addEventListener('focusin', e => {
+  if (!moreMenu.hidden && !e.target.closest('#moreWrap')) setMore(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !moreMenu.hidden) {
+    setMore(false);
+    moreBtn.focus();
+  }
+});
+const frameLayer = document.getElementById('frameLayer');
+const canvas = document.getElementById('cv');
+window.__stats.build = BUILD;
+const __qs = new URLSearchParams(location.search);
+window.__surf = (__qs.get('surf') === 'video' || __qs.get('forcevideo') === '1')
+  ? 'video' : 'canvas';
+if (window.__surf === 'video') {
+  canvas.style.display = 'none';
+  frameLayer.style.zIndex = '0';
+}
+
+window.__canvas = {draws: 0, errs: 0, lastErr: '', nudged: false};
+const layer = document.getElementById('inputLayer');
+const msgEl = document.getElementById('msg');
+let pc = null, inputWs = null;
+const dpiSelect = document.getElementById('dpi');
+const fpsBtn = document.getElementById('fpsBtn');
+const rateStatus = document.getElementById('rateStatus');
+const dpiGains = [0.5, 0.75, 1, 1.5, 2];
+function readSetting(key) {
+  try { return localStorage.getItem('house.desktop.' + key); } catch { return null; }
+}
+function saveSetting(key, value) {
+  try { localStorage.setItem('house.desktop.' + key, value); } catch {}
+}
+const savedDpi = readSetting('dpi');
+dpiSelect.value = /^[1-5]$/.test(savedDpi) ? savedDpi : '3';
+dpiSelect.addEventListener('change', () => saveSetting('dpi', dpiSelect.value));
+let preferredFps = readSetting('fps') === '60' ? 60 : 30;
+let activeAnswer = null, pendingSwitch = null, joinFps = null;
+// Keep only answer-issued release proofs in memory until the sender acknowledges.
+const retiringPeers = new Set();
+let releaseTask = null;
+function updateRateButton() {
+  fpsBtn.setAttribute('aria-pressed', String(activeAnswer?.fps === 60));
+  fpsBtn.textContent = retiringPeers.size ? 'Retry peer cleanup' : joinFps ? 'Join ' + joinFps + ' fps' : '60 fps';
+  fpsBtn.disabled = !!pendingSwitch || !!releaseTask || (!retiringPeers.size && !joinFps && !activeAnswer?.replace_peer_token);
+}
+function rememberRelease(answer) {
+  if (Number.isSafeInteger(answer?.pid) && answer.pid > 0 && answer.replace_peer_token)
+    retiringPeers.add(answer);
+}
+async function drainReleases() {
+  for (const answer of retiringPeers) {
+    // A lost 204 can safely be retried. Only release is idempotent here.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let reply;
+      try {
+        reply = await fetch('/offer/release', {method:'POST',credentials:'same-origin',
+          cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({pid:answer.pid,replace_peer_token:answer.replace_peer_token}),
+          signal:AbortSignal.timeout(4000)});
+      } catch {
+        if (!attempt) continue;
+        return false;
+      }
+      if (reply.status !== 204) return false;
+      retiringPeers.delete(answer);
+      break;
+    }
+  }
+  return true;
+}
+function finishReleases() {
+  if (releaseTask) return releaseTask;
+  if (!retiringPeers.size) return Promise.resolve(true);
+  releaseTask = drainReleases().finally(() => { releaseTask = null; updateRateButton(); });
+  updateRateButton();
+  return releaseTask;
+}
+class OfferError extends Error {}
+function rateError(rate) {
+  return rate === 30 || rate === 60 ? 'The active stream is ' + rate + ' fps.' : 'The stream rate changed.';
+}
+const native60Unavailable = 'Full-resolution 60 fps is unavailable on this receiver.';
+async function desktopRaster(previous, signal) {
+  let width = previous?.desktop_width, height = previous?.desktop_height;
+  if (!previous) {
+    const reply = await fetch('/state', {cache:'no-store',redirect:'error',signal});
+    if (!reply.ok) throw new OfferError(native60Unavailable);
+    const state = await reply.json();
+    [width, height] = Array.isArray(state.stream_size) ? state.stream_size : [];
+  }
+  if (![width,height].every(n => Number.isSafeInteger(n) && n > 0)) throw new OfferError(native60Unavailable);
+  return {width,height};
+}
+async function fullSizeOffer(sdp, target) {
+  // Preserve the browser's default sending level. RFC 6184 max-recv-level
+  // applies only to this already-advertised constrained-baseline receive PT.
+  // The sender checks existing bitrate, macroblock and fps limits separately.
+  if (target.width !== 1920 || target.height !== 1080 || !navigator.mediaCapabilities?.decodingInfo) return sdp;
+  const sections = sdp.split(/(?=^m=)/m);
+  const at = sections.findIndex(part => /^m=video /.test(part));
+  if (at < 0 || !/^a=recvonly\r?$/m.test(sections[at])) return sdp;
+  const lines = sections[at].split(/\r?\n/);
+  const h264 = new Set(lines.map(l => /^a=rtpmap:(\d+) H264\/90000$/i.exec(l)?.[1]).filter(Boolean));
+  const pts = new Set(lines[0].split(/\s+/).slice(3));
+  let index = -1;
+  for (const [i,line] of lines.entries()) {
+    const format = /^a=fmtp:(\d+) (.+)$/.exec(line);
+    if (!format || !pts.has(format[1]) || !h264.has(format[1])) continue;
+    const params = new URLSearchParams(format[2].replace(/;\s*/g, '&'));
+    const profile = /^42([ce]0)([0-9a-f]{2})$/i.exec(params.get('profile-level-id'));
+    if (!profile || params.get('packetization-mode') !== '1') continue;
+    const upper = params.get('max-recv-level');
+    if (parseInt(profile[2],16) >= 42 || (/^[0-9a-f]{4}$/i.test(upper) && parseInt(upper.slice(2),16) >= 42))
+      return sdp;
+    if (index < 0 && !upper && params.get('level-asymmetry-allowed') === '1') index = i;
+  }
+  if (index < 0) return sdp;
+  try {
+    const info = await navigator.mediaCapabilities.decodingInfo({type:'webrtc',video:{
+      contentType:'video/H264;level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42c02a',
+      width:target.width,height:target.height,bitrate:8000000,framerate:60}});
+    if (info.supported !== true || info.smooth !== true) return sdp;
+  } catch { return sdp; }
+  lines[index] += ';max-recv-level=c02a';
+  sections[at] = lines.join(sdp.includes('\r\n') ? '\r\n' : '\n');
+  return sections.join('');
+}
+async function negotiate(sessionPc, fps, previous, signal, target) {
+  await sessionPc.setLocalDescription(await sessionPc.createOffer());
+  if (sessionPc.connectionState === 'closed') throw new Error('Connection closed.');
+  const {type,sdp} = sessionPc.localDescription;
+  const offer = {type,sdp};
+  if (fps === 60) {
+    offer.fps = 60;
+    offer.sdp = await fullSizeOffer(sdp, target);
+  }
+  if (previous) {
+    offer.replace_pid = previous.pid;
+    offer.replace_peer_token = previous.replace_peer_token;
+  }
+  const response = await fetch('/offer', {method:'POST', credentials:'same-origin',cache:'no-store',redirect:'error',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify(offer), signal});
+  if (response.status === 409) {
+    const conflict = await response.json();
+    const error = new OfferError(rateError(conflict.fps));
+    error.activeFps = conflict.fps;
+    throw error;
+  }
+  if (response.status === 422) throw new OfferError(native60Unavailable);
+  if (!response.ok) throw new OfferError('Offer failed (HTTP ' + response.status + ').');
+  return response.json();
+}
+function validateAnswer(answer, fps, previous, target) {
+  if (answer?.type !== 'answer' || typeof answer.sdp !== 'string') throw new OfferError('Invalid stream answer.');
+  // b27 omits the rate and always runs at 30.
+  if (answer.fps === undefined) answer.fps = 30;
+  if (![30,60].includes(answer.fps)) throw new OfferError('Invalid stream rate.');
+  if (fps === 60 && (answer.fps !== 60 || answer.encoded_width !== target.width ||
+      answer.encoded_height !== target.height || answer.desktop_width !== target.width ||
+      answer.desktop_height !== target.height)) throw new OfferError(native60Unavailable);
+  if (previous && answer.fps !== fps) throw new OfferError(rateError(answer.fps));
+}
+
+// Only a Boolean health result leaves the PC origin. The containing page
+// checks this frame's WindowProxy, exact PC origin and current poll number.
+let checkingHealth = false;
+window.addEventListener('message', async event => {
+  if (window.parent === window || event.source !== window.parent ||
+      event.data?.type !== 'house-pc-poll' || !Number.isSafeInteger(event.data.poll) || checkingHealth) return;
+  checkingHealth = true;
+  let ready = false;
+  try {
+    const response = await fetch('/state', {cache:'no-store',signal:AbortSignal.timeout(3000)});
+    if (response.status === 200) {
+      const state = await response.json();
+      ready = state?.engine === 'gstreamer-webrtcbin' && ['idle','live'].includes(state.capture) &&
+        (state.error === null || state.error === '');
+    }
+  } catch {} finally { checkingHealth = false; }
+  event.source.postMessage({type:'house-pc-health',poll:event.data.poll,ready},
+    event.origin === 'null' ? '*' : event.origin);
+});
+
+// A play attempt inside a user gesture can unblock WKWebView.
+function kickPlay(why) {
+  if (!video.srcObject || !video.paused) return;
+  try {
+    const p = video.play();
+    if (p && p.then) p.then(() => window.__stampPlay && window.__stampPlay('ok/' + why))
+      .catch(e => window.__stampPlay && window.__stampPlay('rej/' + why + ':' + (e && e.name)));
+  } catch (e) {}
+}
+['touchend', 'pointerup', 'click'].forEach(ty =>
+  document.addEventListener(ty, () => kickPlay('gest'), {capture: true}));
+window.__kickPlay = kickPlay;
+window.__inputTransport = 'ws';
+window.__wsState = 'init';
+window.__wsSent = 0; window.__wsDropped = 0;
+let wsWanted = false, wsRetry = null;
+function connectInputWs() {
+  if (!wsWanted || inputWs) return;
+  let ws;
+  try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/input-ws?ua=' + encodeURIComponent((navigator.userAgent || '').slice(0, 140))); }
+  catch (e) { scheduleWsRetry(); return; }
+  inputWs = ws;
+  window.__wsState = 'connecting';
+  ws.onopen = () => {
+    if (inputWs === ws) window.__wsState = 'open';
+  };
+  ws.onmessage = ({data}) => {
+    if (inputWs !== ws) return;
+    const reply = JSON.parse(data);
+    if (reply.t === 'keyboard-result') finishKeyboard(reply.ok);
+  };
+  ws.onclose = () => {
+    if (inputWs !== ws) return;
+    inputWs = null;
+    cancelGesture();
+    if (pendingKeyboard) finishKeyboard(false, 'Connection lost. Check the PC before retrying.');
+    if (wsWanted) { window.__wsState = 'reconnecting'; scheduleWsRetry(); }
+  };
+  ws.onerror = () => { try { ws.close(); } catch (e) {} };
+}
+function scheduleWsRetry() {
+  if (!wsWanted || wsRetry) return;
+  wsRetry = setTimeout(() => { wsRetry = null; connectInputWs(); }, 1000);
+}
+function wsSend(obj) {
+  if (inputWs && inputWs.readyState === WebSocket.OPEN) {
+    try { inputWs.send(JSON.stringify(obj)); window.__wsSent++; return true; }
+    catch (e) {}
+  }
+  window.__wsDropped++;
+  return false;
+}
+
+const typing = document.getElementById('typing');
+const typeBtn = document.getElementById('typeBtn');
+const typePanel = document.getElementById('typePanel');
+const typeText = document.getElementById('typeText');
+const typeStatus = document.getElementById('typeStatus');
+const sendText = document.getElementById('sendText');
+const specialKeys = [...document.querySelectorAll('#specialKeys button')];
+let pendingKeyboard = null, composing = false;
+// A read-only draft keeps the iOS input view closed, including on a field tap.
+// Screen keys edit the same selection and draft as the existing Send form.
+const customKeyboard = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const keyBed = document.getElementById('keyBed');
+if (customKeyboard) {
+  typeText.readOnly = true;
+  typeText.inputMode = 'none';
+  keyBed.hidden = false;
+  const layouts = {
+    letters:['qwertyuiop', 'asdfghjkl', 'zxcvbnm'],
+    numbers:['1234567890', '-/:;()$&@"', ".,?!'"],
+    symbols:['[]{}#%^*+=', '_\\|~<>\x60', '.,?!@']
+  };
+  const labels = {shift:'⇧', erase:'⌫', space:'space', newline:'return', done:'Done'};
+  const names = {shift:'Shift', erase:'Delete from draft', space:'Space', newline:'New line', done:'Close keyboard'};
+  let mode = 'letters', shift = false, caps = false, lastShift = -Infinity;
+
+  function editDraft(text, deletion) {
+    let start = typeText.selectionStart, end = typeText.selectionEnd;
+    if (start === end && deletion === 'back') start = Math.max(0, start - 1);
+    if (start === end && deletion === 'forward') end = Math.min(typeText.value.length, end + 1);
+    if (typeText.value.length - (end - start) + text.length > typeText.maxLength) {
+      typeStatus.textContent = 'Draft limit: ' + typeText.maxLength + ' characters.';
+      return;
+    }
+    typeText.setRangeText(text, start, end, 'end');
+    if (!pendingKeyboard) typeStatus.textContent = '';
+    typeText.dispatchEvent(new Event('input', {bubbles:true}));
+  }
+
+  function drawKeys() {
+    const [first, second, third] = layouts[mode];
+    const toggle = mode === 'letters' ? '123' : 'ABC';
+    const modifier = mode === 'letters' ? 'shift' : mode === 'numbers' ? '#+=' : '123';
+    const rows = [[...first], [...second], [modifier, ...third, 'erase'], [toggle, 'space', 'newline', 'done']];
+    keyBed.dataset.mode = mode;
+    keyBed.replaceChildren();
+    for (const keys of rows) {
+      const row = document.createElement('div');
+      row.className = 'keyRow';
+      for (const key of keys) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.keycap = key;
+        button.textContent = labels[key] || (shift && mode === 'letters' ? key.toUpperCase() : key);
+        if (names[key]) button.setAttribute('aria-label', names[key]);
+        if (key === 'shift') {
+          button.setAttribute('aria-pressed', String(shift));
+          if (caps) button.textContent = '⇪';
+        }
+        row.append(button);
+      }
+      keyBed.append(row);
+    }
+  }
+  function changeLayout(modeName) {
+    mode = modeName;
+    shift = caps = false;
+    lastShift = -Infinity;
+    drawKeys();
+  }
+  keyBed.addEventListener('mousedown', event => event.preventDefault());
+  keyBed.addEventListener('click', event => {
+    const key = event.target.closest('button')?.dataset.keycap;
+    if (!key) return;
+    if (key === 'done') {
+      typeBtn.click();
+      typeBtn.focus({preventScroll:true});
+    } else if (key === 'ABC' || key === '123' || key === '#+=') {
+      changeLayout({'ABC':'letters', '123':'numbers', '#+=':'symbols'}[key]);
+    } else if (key === 'shift') {
+      const now = performance.now();
+      caps = shift && !caps && now - lastShift < 450;
+      shift = caps || !shift;
+      lastShift = now;
+      drawKeys();
+    } else {
+      if (key === 'erase') editDraft('', 'back');
+      else if (key === 'space') editDraft(' ');
+      else if (key === 'newline') editDraft('\n');
+      else editDraft(shift && mode === 'letters' ? key.toUpperCase() : key);
+      if (shift && !caps && key !== 'erase') {
+        shift = false;
+        drawKeys();
+      }
+      lastShift = -Infinity;
+    }
+  });
+  typePanel.addEventListener('keydown', event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
+    if (event.target.closest('button') && (event.key === 'Enter' || event.key === ' ')) return;
+    if (event.key === 'Backspace' || event.key === 'Delete') {
+      editDraft('', event.key === 'Backspace' ? 'back' : 'forward');
+    } else if (event.key === 'Enter') editDraft('\n');
+    else if (event.key.length === 1) editDraft(event.key);
+    else return;
+    event.preventDefault();
+  });
+  typePanel.addEventListener('paste', event => {
+    if (!event.clipboardData) return;
+    event.preventDefault();
+    editDraft(event.clipboardData.getData('text/plain'));
+  });
+  drawKeys();
+}
+
+typeBtn.addEventListener('click', () => {
+  typePanel.hidden = !typePanel.hidden;
+  typing.hidden = typePanel.hidden;
+  typeBtn.setAttribute('aria-expanded', String(!typePanel.hidden));
+  if (typePanel.hidden) typeText.blur();
+  else if (customKeyboard) typePanel.focus({preventScroll:true});
+  else typeText.focus();
+  refit('typing-toggle');
+});
+typeText.addEventListener('compositionstart', () => { composing = true; });
+typeText.addEventListener('compositionend', () => { composing = false; });
+typeText.addEventListener('blur', () => { composing = false; });
+function setKeyboardBusy(busy) {
+  sendText.disabled = busy;
+  specialKeys.forEach(button => { button.disabled = busy; });
+}
+function finishKeyboard(ok, failure = 'Input failed. Check the PC before retrying.') {
+  if (!pendingKeyboard) return;
+  if (ok && pendingKeyboard.t === 'type' && typeText.value === pendingKeyboard.text) {
+    typeText.value = '';
+  }
+  pendingKeyboard = null;
+  setKeyboardBusy(false);
+  typeStatus.textContent = ok ? 'Sent' : failure;
+}
+function sendKeyboard(action) {
+  if (pendingKeyboard || composing) return;
+  if (!wsSend(action)) {
+    typeStatus.textContent = 'PC input is disconnected.';
+    return;
+  }
+  pendingKeyboard = action;
+  setKeyboardBusy(true);
+  typeStatus.textContent = 'Sending…';
+}
+document.getElementById('typeForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (/[^ -~\n\t]/.test(typeText.value)) {
+    typeStatus.textContent = 'This PC supports plain ASCII text here. Edit the text and try again.';
+    return;
+  }
+  if (typeText.value) sendKeyboard({t:'type', text:typeText.value});
+});
+specialKeys.forEach(button => {
+  button.addEventListener('click', () => sendKeyboard({t:'key', key:button.dataset.key}));
+});
+
+// Allow normal startup and short gaps on a still desktop. A failed offer
+// or disconnected peer exposes Refresh immediately. A silent picture gets
+// the same action after an interval without a newly presented frame.
+const PICTURE_TIMEOUT = 8000;
+let pictureProgressAt = performance.now(), pictureStamp = null, lastCanvasDraws = 0;
+let offerFailed = false;
+function updateRecovery() {
+  const badPeer = ['failed','disconnected','closed'].includes(pc?.connectionState);
+  const now = performance.now();
+  const stamp = now - __rvfcAt < 250 ? __rvfcCount : video.currentTime;
+  const drawable = video.readyState >= 2 && !video.paused &&
+    (window.__surf === 'video' || window.__canvas.draws > lastCanvasDraws);
+  if (drawable && stamp !== pictureStamp) {
+    lastCanvasDraws = window.__canvas.draws;
+    pictureStamp = stamp;
+    pictureProgressAt = now;
+  }
+  recoverBtn.hidden = !(offerFailed || badPeer || now - pictureProgressAt >= PICTURE_TIMEOUT);
+}
+// Do not install a candidate track on the visible element until decoded
+// geometry agrees with the full desktop. This also covers joining at 60.
+async function stagedPicture(peer, answer, target, cancelled) {
+  const preview = document.createElement('video');
+  preview.muted = true; preview.playsInline = true; preview.autoplay = true;
+  preview.setAttribute('aria-hidden','true');
+  preview.style.cssText = 'position:absolute;width:2px;height:2px;pointer-events:none;left:0;top:0';
+  frameLayer.prepend(preview);
+  try {
+    peer.ontrack = e => {
+      preview.srcObject = e.streams[0] || new MediaStream([e.track]);
+      preview.play().catch(() => {});
+    };
+    await peer.setRemoteDescription({type:answer.type,sdp:answer.sdp});
+    while (!cancelled() && !['closed','failed'].includes(peer.connectionState)) {
+      if (preview.readyState >= 2 && preview.videoWidth > 0) {
+        if (target && (preview.videoWidth !== target.width || preview.videoHeight !== target.height))
+          throw new OfferError(native60Unavailable);
+        return preview.srcObject;
+      }
+      await new Promise(resolve => setTimeout(resolve,20));
+    }
+    throw new OfferError('No replacement frame.');
+  } finally {
+    preview.srcObject = null;
+    preview.remove();
+    peer.ontrack = null;
+  }
+}
+async function start(fps) {
+  joinFps = null;
+  activeAnswer = null;
+  updateRateButton();
+  pictureStamp = null;
+  lastCanvasDraws = 0;
+  pictureProgressAt = performance.now();
+  offerFailed = false;
+  recoverBtn.hidden = true;
+  const sessionPc = new RTCPeerConnection();
+  pc = sessionPc;
+  window.__curPc = pc;
+  pc.addTransceiver('video', {direction: 'recvonly'});
+  const signal = AbortSignal.timeout(15000);
+  const target = fps === 60 ? await desktopRaster(null,signal) : null;
+  const answer = await negotiate(sessionPc, fps, null, signal, target);
+  try {
+    if (sessionPc !== pc) return;
+    validateAnswer(answer, fps, null, target);
+    if (target) {
+      const stream = await stagedPicture(sessionPc, answer, target, () => sessionPc !== pc || signal.aborted);
+      if (sessionPc !== pc) return;
+      attachViewer(sessionPc, answer);
+      sessionPc.ontrack({streams:[stream]});
+      sessionPc.onconnectionstatechange();
+    } else {
+      attachViewer(sessionPc, answer);
+      await sessionPc.setRemoteDescription({type:answer.type,sdp:answer.sdp});
+    }
+    if (sessionPc !== pc) return;
+    confirmRate(answer, fps);
+  } finally {
+    if (activeAnswer !== answer) {
+      sessionPc.close();
+      rememberRelease(answer);
+      await finishReleases();
+    }
+  }
+  wsWanted = true;
+  connectInputWs();
+}
+function confirmRate(answer, requested) {
+  activeAnswer = answer;
+  joinFps = null;
+  preferredFps = answer.fps;
+  saveSetting('fps', String(answer.fps));
+  rateStatus.textContent = !answer.replace_peer_token ? '30 fps · sender update required to switch.' :
+    answer.fps !== requested ? rateError(answer.fps) : answer.fps + ' fps';
+  updateRateButton();
+}
+function attachViewer(sessionPc, answer) {
+  window.__pc = sessionPc;
+  window.__sdpSsrc = (answer.sdp.match(/^a=ssrc:\d+/gm) || []).map(l => l.slice(7));
+  window.__strip = !window.__sdpSsrc.length;
+  // Set inline playback before assigning the stream on WKWebView.
+  video.muted = true;
+  video.playsInline = true;
+  video.setAttribute('playsinline', '');
+  video.setAttribute('webkit-playsinline', '');
+  video.setAttribute('autoplay', '');
+  try { video.disablePictureInPicture = true; } catch (e) {}
+  // Retry rejected playback without waiting on readyState.
+  window.__playLog = [];
+  window.__play = '';
+  const stampPlay = (entry) => {
+    if (!window.__playT0) window.__playT0 = performance.now();
+    const t = ((performance.now() - window.__playT0) / 1000).toFixed(1);
+    window.__playLog.push(t + ':' + entry);
+    if (window.__playLog.length > 12) window.__playLog.shift();
+    window.__play = window.__playLog.slice(-3).join(' ');
+  };
+  let playTimer = null, playRetryIdx = 0;
+  function schedulePlayRetry() {
+    if (playTimer) return;
+    const backoff = [300, 800, 2000, 4000];
+    const d = backoff[Math.min(playRetryIdx++, backoff.length - 1)];
+    playTimer = setTimeout(() => { playTimer = null; tryPlay('retry'); }, d);
+  }
+  const tryPlay = (why) => {
+    if (sessionPc !== window.__curPc || !video.srcObject) return;
+    if (window.__btnArmWhy && !window.__btnArmUsed &&
+        performance.now() - (window.__btnArmT || 0) < 6000) {
+      why = window.__btnArmWhy; window.__btnArmUsed = true;
+    }
+    try {
+      const p = video.play();
+      if (p && p.then) p.then(() => { playRetryIdx = 0; stampPlay('ok/' + why); })
+        .catch((e) => { stampPlay('rej/' + why + ':' + (e && e.name)); schedulePlayRetry(); });
+    } catch (e) { stampPlay('threw/' + why); schedulePlayRetry(); }
+  };
+  if (!video.__playHooked) {
+    video.__playHooked = true;
+    video.addEventListener('playing', () => {
+      if (window.__stampPlay) window.__stampPlay('playing');
+    });
+  }
+  window.__stampPlay = stampPlay;
+  const playWatchdog = setInterval(() => {
+    if (sessionPc !== window.__curPc) { clearInterval(playWatchdog); return; }
+    if (sessionPc.connectionState === 'connected' && video.srcObject &&
+        video.paused) tryPlay('dog');
+  }, 3000);
+  sessionPc.ontrack = (ev) => {
+    if (sessionPc !== window.__curPc) return;
+    stampPlay('track');
+    if (video.srcObject !== ev.streams[0]) {
+      cancelGesture();
+      video.srcObject = ev.streams[0];
+      video.onloadedmetadata = () => tryPlay('meta');
+      video.oncanplay = () => tryPlay('canplay');
+    }
+  };
+  sessionPc.onconnectionstatechange = () => {
+    if (sessionPc !== window.__curPc) return;
+    updateRecovery();
+    msgEl.textContent = 'state: ' + sessionPc.connectionState;
+    if (sessionPc.connectionState === 'connected') msgEl.style.display = 'none';
+    else msgEl.style.display = '';
+  };
+  // b17: a dropped server branch gets a fresh offer automatically. Match
+  // both pid and token, since pids start over when the service restarts.
+  if (answer.peer_token) {
+    let checkingPeer = false;
+    const peerWatchdog = setInterval(async () => {
+      if (sessionPc !== window.__curPc) {
+        clearInterval(peerWatchdog); return;
+      }
+      if (checkingPeer || pendingSwitch) return;
+      checkingPeer = true;
+      try {
+        const response = await fetch('/state', {cache: 'no-store',
+          signal: AbortSignal.timeout(5000)});
+        if (!response.ok) return;
+        const state = await response.json();
+        if (sessionPc !== window.__curPc) return;
+        if (!Array.isArray(state.peer_stats)) return;
+        const present = state.peer_stats.some(p =>
+          p.pid === answer.pid && p.peer_token === answer.peer_token);
+        if (!present && !pendingSwitch) {
+          clearInterval(peerWatchdog);
+          await refreshStream();
+        }
+      } catch (e) {
+        window.__noteErr('peer-watchdog', e);
+      } finally { checkingPeer = false; }
+    }, 3000);
+  }
+}
+window.__stats.state = 'starting';
+function startViewer() {
+  const requested = preferredFps;
+  const pending = start(requested);
+  const owner = pc;
+  return pending.catch(async e => {
+    if (pc !== owner) return;
+    if (requested === 60 && e.activeFps !== 60 && !retiringPeers.size) {
+      owner?.close();
+      preferredFps = 30;
+      await startViewer();
+      if (activeAnswer?.fps === 30) rateStatus.textContent = native60Unavailable + ' Using 30 fps.';
+      return;
+    }
+    if (e instanceof OfferError && [30,60].includes(e.activeFps)) joinFps = e.activeFps;
+    const label = e instanceof OfferError ? e.message : 'Could not connect to the desktop.';
+    updateRateButton();
+    rateStatus.textContent = label;
+    offerFailed = true;
+    recoverBtn.hidden = false;
+    msgEl.style.display = '';
+    msgEl.textContent = label;
+    window.__noteErr('start', label);
+  });
+}
+startViewer();
+
+// Refresh: tear the current session down and reconnect fresh, WITHOUT
+// reloading the page. stopStream closes the peer connection and the
+// input websocket and blanks the video; start() then re-offers from
+// scratch.
+function stopStream() {
+  rememberRelease(activeAnswer);
+  activeAnswer = null;
+  updateRateButton();
+  cancelGesture();
+  if (pendingKeyboard) finishKeyboard(false, 'Connection changed. Check the PC before retrying.');
+  wsWanted = false;
+  if (wsRetry) { clearTimeout(wsRetry); wsRetry = null; }
+  window.__wsState = 'closed';
+  try { if (pc) pc.close(); } catch (e) {}
+  try { if (inputWs) inputWs.close(); } catch (e) {}
+  pc = null; inputWs = null;
+  window.__curPc = null;  // late answers for the dead session get dropped
+  __fpsHist = [];
+  __p2pkPrev = null;
+  window.__framesDecoded = 0; window.__framesDropped = 0; window.__fps = '-';
+  video.onloadedmetadata = video.oncanplay = null;
+  video.srcObject = null;
+  window.__canvas.nudged = false; window.__canvas.draws = 0;
+  painted = null;
+  try { const c = canvas.getContext('2d');
+        c.fillStyle = '#000'; c.fillRect(0, 0, canvas.width, canvas.height); }
+  catch (e) {}
+}
+let refreshing = false;
+async function refreshStream() {
+  if (refreshing) return;
+  refreshing = true;
+  try {
+    if (pendingSwitch) {
+      pendingSwitch.abort();
+      await pendingSwitch.finished;
+    }
+    stopStream();
+    msgEl.style.display = '';
+    msgEl.textContent = 'reconnecting...';
+    if (await finishReleases()) await startViewer();
+    else rateStatus.textContent = 'Peer cleanup unconfirmed. Retry cleanup.';
+  } finally { refreshing = false; }
+}
+// Keep the working element and input socket until the replacement has a
+// decoded frame. The staging element stays inline on mobile WebKit.
+async function changeRate() {
+  if (pendingSwitch || refreshing) return;
+  if (retiringPeers.size) {
+    if (!await finishReleases()) rateStatus.textContent = 'Peer cleanup unconfirmed. Retry cleanup.';
+    else if (activeAnswer) rateStatus.textContent = activeAnswer.fps + ' fps';
+    else await refreshStream();
+    return;
+  }
+  if (joinFps && !activeAnswer) {
+    preferredFps = joinFps;
+    await refreshStream();
+    return;
+  }
+  if (!activeAnswer?.replace_peer_token || !pc) return;
+  const old = pc, oldAnswer = activeAnswer;
+  const wanted = oldAnswer.fps === 30 ? 60 : 30;
+  const controller = new AbortController();
+  const candidate = new RTCPeerConnection();
+  let finishSwitch;
+  controller.finished = new Promise(resolve => { finishSwitch = resolve; });
+  pendingSwitch = controller;
+  updateRateButton();
+  rateStatus.textContent = 'Waiting for ' + wanted + ' fps…';
+  const closeCandidate = () => candidate.close();
+  controller.signal.addEventListener('abort', closeCandidate, {once:true});
+  let answer = null, committed = false;
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  try {
+    candidate.addTransceiver('video',{direction:'recvonly'});
+    candidate.onconnectionstatechange = () => {
+      if (['failed','closed'].includes(candidate.connectionState)) controller.abort();
+    };
+    const target = wanted === 60 ? await desktopRaster(oldAnswer,controller.signal) : null;
+    answer = await negotiate(candidate, wanted, oldAnswer, controller.signal, target);
+    validateAnswer(answer, wanted, oldAnswer, target);
+    if (controller.signal.aborted) throw new Error('Switch cancelled.');
+    const stream = await stagedPicture(candidate,answer,target,() => controller.signal.aborted || pc !== old);
+    if (controller.signal.aborted || pc !== old) return;
+    pc = window.__curPc = candidate;
+    attachViewer(candidate, answer);
+    candidate.ontrack({streams:[stream]});
+    candidate.onconnectionstatechange();
+    confirmRate(answer, wanted);
+    committed = true;
+    old.close();
+  } catch (err) {
+    if (pc === old) rateStatus.textContent = (controller.signal.aborted ? 'Switch timed out.' :
+      err instanceof OfferError ? err.message : 'Switch failed.') +
+      ' Kept ' + oldAnswer.fps + ' fps.';
+  } finally {
+    clearTimeout(timeout);
+    controller.signal.removeEventListener('abort', closeCandidate);
+    if (!committed) candidate.close();
+    rememberRelease(committed ? oldAnswer : answer);
+    if (!await finishReleases()) rateStatus.textContent += ' Peer cleanup unconfirmed. Retry cleanup.';
+    finishSwitch();
+    if (pendingSwitch === controller) pendingSwitch = null;
+    updateRateButton();
+  }
+}
+fpsBtn.addEventListener('click', changeRate);
+function requestRefresh() {
+  // Retry playback in the button’s user-activation window before reconnecting.
+  kickPlay('refresh-btn');
+  window.__btnArmT = performance.now();
+  window.__btnArmWhy = 'refresh-btn';
+  window.__btnArmUsed = false;
+  setMore(false);
+  refreshStream();
+}
+document.getElementById('refreshBtn').addEventListener('click', requestRefresh);
+recoverBtn.addEventListener('click', requestRefresh);
+
+// The independent stats renderer reads this flag.
+window.__statsShow = false;
+window.__stats.zm = 0;
+const statsBtn = document.getElementById('statsBtn');
+function setStatsShow(on) {
+  window.__statsShow = !!on;
+  statsBtn.setAttribute('aria-pressed', String(window.__statsShow));
+}
+statsBtn.addEventListener('click', () => {
+  kickPlay('stats-btn');   // same gesture-backed play nudge as the others
+  setStatsShow(!window.__statsShow);
+  setMore(false);
+  moreBtn.focus();
+});
+window.__setStatsShow = setStatsShow;
+
+// Zoom switches from a fitting view to a native-pixel crop that follows the pointer.
+window.__zoom = false;
+const zoomBtn = document.getElementById('zoomBtn');
+function setZoom(on) {
+  window.__zoom = !!on;
+  zoomBtn.setAttribute('aria-pressed', String(window.__zoom));
+  zoomBtn.innerHTML = on ? '1:1<span>Fit</span>' : 'Zoom';
+  window.__stats.zm = window.__zoom ? 1 : 0;
+  refit('zoom');
+}
+zoomBtn.addEventListener('click', () => {
+  kickPlay('zoom-btn');
+  setZoom(!window.__zoom);
+});
+window.__setZoom = setZoom;
+
+let gesture = null, holdTimer = null, motionTimer = null;
+let lastMotionAt = -Infinity;
+const MOTION_INTERVAL = 1000 / 120;
+const MOTION_BUFFER_LIMIT = 1024;
+const touchEvents = typeof TouchEvent === 'function' && 'ontouchstart' in window;
+window.__inputDebug = {last: '-', lastAt: 0, owner: '-'};
+function noteEvent(t) {
+  window.__inputDebug.last = t;
+  window.__inputDebug.lastAt = Date.now();
+  window.__inputDebug.owner = (gesture && gesture.owner) || '-';
+}
+const MOVE_SLOP = 3, HOLD_MS = 350;
+const cueEl = document.getElementById('cue');
+function cueShow(x, y) {
+  const box = viewport.getBoundingClientRect();
+  cueEl.style.left = (x - box.left) + 'px';
+  cueEl.style.top = (y - box.top) + 'px';
+  cueEl.classList.remove('armed');
+  cueEl.style.opacity = '1';
+  void cueEl.offsetWidth;  // restart the fill transition
+  cueEl.classList.add('fill');
+}
+function cueArm() { cueEl.classList.add('armed'); }
+function cueHide() {
+  cueEl.classList.remove('fill', 'armed');
+  cueEl.style.opacity = '0';
+}
+
+window.__sent = [];
+window.__ptr = {x: null, y: null};
+const PTR_SCALE = 1.12;  // Matches InputInjector.SCALE for the zoom crop.
+window.__ptrPos = () => ({...window.__ptr});
+function send(obj) {
+  if (!wsSend(obj)) return false;
+  window.__sent.push(obj.t);
+  if (window.__sent.length > 256) window.__sent.shift();
+  if (obj.t === 'rel') {
+    const {desktopWidth, desktopHeight} = gesture.fit;
+    const {x, y} = window.__ptr;
+    window.__ptr = {
+      x: Math.min(desktopWidth - 1, Math.max(0, (x ?? desktopWidth / 2) + obj.dx * PTR_SCALE)),
+      y: Math.min(desktopHeight - 1, Math.max(0, (y ?? desktopHeight / 2) + obj.dy * PTR_SCALE))
+    };
+  }
+  return true;
+}
+
+function gestureDown(e, owner, id, mouse = false) {
+  if (gesture) return;
+  gesture = {fit:computeFit(), owner, id, mouse, lastX:e.clientX, lastY:e.clientY,
+             nextX:e.clientX, nextY:e.clientY, mode:'tap',
+             tDown:performance.now(), held:false};
+  if (!mouse) {
+    cueShow(e.clientX, e.clientY);
+    holdTimer = setTimeout(() => {
+      holdTimer = null;
+      if (gesture && gesture.mode === 'tap') {
+        gesture.mode = 'armed';
+        cueArm();
+      }
+    }, HOLD_MS);
+  }
+}
+function cancelGesture() {
+  endGesture(null, true);
+}
+function endGesture(e, cancelled = false) {
+  clearTimeout(holdTimer);
+  holdTimer = null;
+  cueHide();
+  if (!gesture) return;
+  if (motionTimer !== null) clearTimeout(motionTimer);
+  motionTimer = null;
+  if (!cancelled && gesture.mode === 'move') {
+    gesture.nextX = e.clientX;
+    gesture.nextY = e.clientY;
+    flushMotion(performance.now());
+  }
+  if (gesture.held) {
+    send({t:'up', button:'left'});
+  } else if (!cancelled && (gesture.mode === 'armed' ||
+             (gesture.mode === 'tap' && (gesture.mouse || performance.now() - gesture.tDown < 300)))) {
+    send({t:'tap'});
+  }
+  gesture = null;
+}
+function gestureMove(e) {
+  if (gesture.mode === 'right') return;
+  if (gesture.mode !== 'move') {
+    const distance = Math.abs(e.clientX - gesture.lastX) +
+                     Math.abs(e.clientY - gesture.lastY);
+    if (distance <= MOVE_SLOP) return;
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    cueHide();
+    if (gesture.mouse || gesture.mode === 'armed') {
+      gesture.held = send({t:'down', button:'left'});
+    }
+    gesture.mode = 'move';
+  }
+  gesture.nextX = e.clientX;
+  gesture.nextY = e.clientY;
+  scheduleMotion();
+}
+function scheduleMotion() {
+  if (motionTimer !== null || inputWs?.readyState !== WebSocket.OPEN) return;
+  const now = performance.now();
+  const delay = lastMotionAt + MOTION_INTERVAL - now;
+  if (delay <= 0 && inputWs.bufferedAmount < MOTION_BUFFER_LIMIT) {
+    flushMotion(now);
+    return;
+  }
+  // Deliver the latest position at the next input deadline, independently
+  // of the display paint rate. Never queue one timer per touch sample.
+  motionTimer = setTimeout(() => {
+    motionTimer = null;
+    if (gesture) scheduleMotion();
+  }, inputWs.bufferedAmount >= MOTION_BUFFER_LIMIT ? MOTION_INTERVAL : Math.ceil(delay));
+}
+function flushMotion(now) {
+  const dx = gesture.nextX - gesture.lastX;
+  const dy = gesture.nextY - gesture.lastY;
+  if (!dx && !dy) return;
+  const delta = rotateDelta(dx, dy, -gesture.fit.rotation);
+  const gain = dpiGains[Number(dpiSelect.value) - 1];
+  if (send({t:'rel', dx:delta.x * gain, dy:delta.y * gain})) {
+    gesture.lastX = gesture.nextX;
+    gesture.lastY = gesture.nextY;
+    lastMotionAt = now;
+  }
+}
+function rightTap() {
+  if (!gesture || gesture.mode === 'move' || gesture.mode === 'right') return;
+  clearTimeout(holdTimer);
+  holdTimer = null;
+  cueHide();
+  gesture.mode = 'right';
+  send({t:'tap2'});
+}
+layer.addEventListener('pointerdown', e => {
+  if (touchEvents && e.pointerType === 'touch') return;
+  e.preventDefault();
+  noteEvent(e.type);
+  if (e.pointerType === 'mouse' && e.button === 2) {
+    if (!gesture) send({t:'tap2'});
+    return;
+  }
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (gesture && gesture.owner === 'pointer' && !gesture.mouse &&
+      e.pointerId !== gesture.id) {
+    rightTap();
+    return;
+  }
+  gestureDown(e, 'pointer', e.pointerId, e.pointerType === 'mouse');
+  if (gesture && gesture.owner === 'pointer' && gesture.id === e.pointerId) {
+    try { layer.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+});
+function ownsPointer(e) {
+  return gesture && gesture.owner === 'pointer' && gesture.id === e.pointerId;
+}
+layer.addEventListener('pointermove', e => {
+  if (!ownsPointer(e)) return;
+  noteEvent(e.type);
+  gestureMove(e);
+});
+layer.addEventListener('pointerup', e => {
+  if (!ownsPointer(e)) return;
+  noteEvent(e.type);
+  endGesture(e);
+});
+for (const kind of ['pointercancel', 'lostpointercapture']) {
+  layer.addEventListener(kind, e => {
+    if (ownsPointer(e)) cancelGesture();
+  });
+}
+
+// Keep touch input on one event stream. A WebView can cancel a touch
+// pointer while continuing to deliver TouchEvents for the same finger.
+layer.addEventListener('touchstart', e => {
+  e.preventDefault();
+  noteEvent(e.type);
+  if (e.touches.length === 2) {
+    if (e.changedTouches.length === 2) {
+      const t = e.changedTouches[0];
+      gestureDown(t, 'touch', t.identifier);
+    }
+    rightTap();
+  } else if (e.touches.length === 1) {
+    const t = e.changedTouches[0];
+    if (gesture?.owner === 'touch' && gesture.id !== t.identifier) cancelGesture();
+    gestureDown(t, 'touch', t.identifier);
+  }
+}, {passive:false});
+function ownTouch(e) {
+  if (!gesture || gesture.owner !== 'touch') return null;
+  return Array.from(e.changedTouches).find(t => t.identifier === gesture.id);
+}
+layer.addEventListener('touchmove', e => {
+  e.preventDefault();
+  noteEvent(e.type);
+  const t = ownTouch(e);
+  if (t) gestureMove(t);
+}, {passive:false});
+layer.addEventListener('touchend', e => {
+  e.preventDefault();
+  const t = ownTouch(e);
+  if (t) endGesture(t);
+}, {passive:false});
+layer.addEventListener('touchcancel', e => {
+  e.preventDefault();
+  if (ownTouch(e)) cancelGesture();
+}, {passive:false});
+for (const kind of ['selectstart', 'contextmenu', 'gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(kind, e => {
+    if (e.target !== typeText) e.preventDefault();
+  }, {passive:false});
+}
+// (two-finger tap lives in the layer touchstart above since round 5)
+
+// ---- stats: robust fps (round 3) ----
+// The old counter read ONLY inbound-rtp.framesPerSecond. WKWebView's
+// getStats does not reliably provide that field, so on the phone the
+// line stayed "fps: -" while frames were visibly flowing. This counter
+// derives fps from framesDecoded deltas (the stat every engine
+// provides), falls back to counting requestVideoFrameCallback
+// presentations when decoded is missing or stalls, and falls back
+// again to framesPerSecond when that is all there is. After the first
+// seconds it always shows a number: 0 when frames truly stop.
+let __fpsHist = [];                // samples inside the smoothing window
+let __rvfcCount = 0, __rvfcSeen = false, __rvfcAt = -Infinity;
+if (typeof video.requestVideoFrameCallback === 'function') {
+  const __rvfcCb = (now) => {
+    __rvfcCount++;
+    __rvfcSeen = true;
+    __rvfcAt = now;
+    video.requestVideoFrameCallback(__rvfcCb);
+  };
+  video.requestVideoFrameCallback(__rvfcCb);
+}
+const __pageT0 = performance.now();
+// ---- raw input diagnostic (round 7) ----
+// The gesture machine can only send what it sees. On the real
+// iPhone (rounds 4-6, still true on b6) the stats line showed
+// "sent: 0, in: -/-" with the input socket open, and nothing so
+// far could distinguish "no input events reach the page at all"
+// from "events arrive but the gesture handlers drop them".
+// These document-level listeners (capture phase, passive,
+// independent of #inputLayer and of the gesture machine) count
+// RAW events; the stats line appends the last type, its
+// page-relative time, and the running total. One screenshot now
+// separates the two cases.
+window.__rawEv = {n: 0, last: '-', lastT: 0, byType: {}};
+['touchstart', 'pointerdown', 'mousedown', 'click'].forEach((ty) => {
+  document.addEventListener(ty, () => {
+    const r = window.__rawEv;
+    r.n++; r.last = ty; r.byType[ty] = (r.byType[ty] || 0) + 1;
+    r.lastT = (performance.now() - __pageT0) / 1000;
+  }, {capture: true, passive: true});
+});
+let __p2tick = 0, __p2pkPrev = null;
+let statsInFlight = null;
+setInterval(() => {
+  updateRecovery();
+  const owner = pc;
+  if (owner && statsInFlight === owner) return;
+  statsInFlight = owner;
+  collectStats(owner).finally(() => {
+    if (statsInFlight === owner) statsInFlight = null;
+  });
+}, 500);
+async function collectStats(owner) {
+  let decoded = null, dropped = null, reported = null;
+  let recv = null, keyDec = null, pli = null, frameW = null, frameH = null;
+  let __inb = [];   /* round 12: every video inbound-rtp report this tick */
+  if (owner) {
+    try {
+      const stats = await owner.getStats();
+      if (owner !== pc) return;
+      stats.forEach(s => {
+        if (s.type === 'inbound-rtp' &&
+            (s.kind === 'video' || s.mediaType === 'video')) __inb.push(s);
+        if (s.type === 'inbound-rtp' &&
+            (s.kind === 'video' || s.mediaType === 'video' ||
+             s.framesDecoded !== undefined)) {
+          if (typeof s.framesDecoded === 'number') decoded = s.framesDecoded;
+          if (typeof s.framesDropped === 'number') dropped = s.framesDropped;
+          if (typeof s.framesReceived === 'number') recv = s.framesReceived;
+          if (typeof s.keyFramesDecoded === 'number') keyDec = s.keyFramesDecoded;
+          if (typeof s.pliCount === 'number') pli = s.pliCount;
+          if (typeof s.frameWidth === 'number') frameW = s.frameWidth;
+          if (typeof s.frameHeight === 'number') frameH = s.frameHeight;
+          if (typeof s.framesPerSecond === 'number') reported = s.framesPerSecond;
+        }
+      });
+    } catch (e) {}
+  }
+  if (owner !== pc) return;
+  const now = performance.now();
+  let fps = null;
+  if (pc) {
+    // Smooth over a ~5s sliding window: on a still desktop the server
+    // sends timestamp-advanced duplicates in bursts seconds apart, so
+    // a short delta window flickers between 0 and spikes (the phone
+    // read "0 fps" in a burst gap). A windowed average is the honest
+    // number. decoded may be null on engines whose getStats lacks it;
+    // the rVFC count then carries the estimate on its own.
+    __fpsHist.push({t: now, decoded: decoded, rvfc: __rvfcCount});
+    while (__fpsHist.length > 2 && now - __fpsHist[0].t > 5000) __fpsHist.shift();
+    const first = __fpsHist[0], last = __fpsHist[__fpsHist.length - 1];
+    const span = (last.t - first.t) / 1000;
+    if (span >= 1) {
+      if (last.decoded !== null && first.decoded !== null)
+        fps = (last.decoded - first.decoded) / span;
+      if ((fps === null || fps === 0) && __rvfcSeen) {
+        const r = (last.rvfc - first.rvfc) / span;
+        if (fps === null || r > 0) fps = r;
+      }
+      if (fps === null && reported !== null) fps = reported;
+    }
+  }
+  if (decoded !== null) window.__framesDecoded = decoded;
+  if (dropped !== null) window.__framesDropped = dropped;
+  const w = video.videoWidth || '-', h = video.videoHeight || '-';
+  let show;
+  if (fps !== null) show = Math.max(0, Math.round(fps));
+  else if (pc && now - __pageT0 > 4000) show = 0;  // up but no frames: honest 0
+  else show = '-';
+  window.__fps = show; window.__res = w + 'x' + h;
+  const dec = window.__framesDecoded || 0;
+  // round 8 paint nudge: once per session, when the first frames have
+  // decoded, force a compositor pass on BOTH surfaces (a one-frame
+  // opacity dip plus a layer-promotion toggle). WKWebView is known to
+  // leave a WebRTC video layer uncomposited until a repaint trigger;
+  // the attempt is stamped into the play log so a screenshot shows it
+  // happened ('paint-nudge').
+  if (dec > 0 && !window.__canvas.nudged && video.srcObject) {
+    window.__canvas.nudged = true;
+    for (const el of [video, canvas]) {
+      try {
+        el.style.opacity = '0.99';
+        if (el === video) el.style.setProperty('--paint-scale', '1.001');
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          el.style.opacity = '1'; el.style.removeProperty('--paint-scale');
+        }));
+      } catch (e) {}
+    }
+    if (window.__stampPlay) window.__stampPlay('paint-nudge');
+  }
+  if (window.__stats.state === 'boot' || window.__stats.state === 'starting')
+    window.__stats.state = dec > 0 ? 'decoding' : 'connected';
+  // round 8 geometry readout: the video element's live client box.
+  // geo: 0x0 or an off-viewport offset would name a layout cause for
+  // the black picture in one glance; a full-viewport box rules it out.
+  let geo = '-';
+  try { const gr = video.getBoundingClientRect();
+        geo = video.clientWidth + 'x' + video.clientHeight + '@' +
+              Math.round(gr.left) + ',' + Math.round(gr.top); } catch (e) {}
+  window.__geo = geo;
+  // round 9: publish, never render. The isolated block above owns
+  // statsEl.textContent; a throw anywhere in this interval now costs
+  // one stale publish, not the line itself.
+  var S = window.__stats;
+  S.fps = show; S.res = w + 'x' + h; S.build = BUILD; S.dec = dec;
+  S.inLast = window.__inputDebug.last; S.inOwner = window.__inputDebug.owner;
+  S.sent = window.__wsSent; S.ws = window.__wsState;
+  S.play = window.__play || '';
+  S.rawLast = window.__rawEv.last; S.rawT = Math.round(window.__rawEv.lastT);
+  S.rawN = window.__rawEv.n;
+  S.geo = geo; S.surf = window.__surf; S.rs = video.readyState;
+  S.cv = window.__canvas.draws;
+  // round 10 (Fable): the pr: probe. One field that splits the four
+  // remaining mechanisms in a single screenshot: P = video.paused,
+  // ns = networkState, T = remote track muted/readyState/settings
+  // size, R = framesReceived/framesDecoded/keyFramesDecoded/pliCount,
+  // F = inbound-rtp frame size, rv = rVFC presentation counter.
+  try {
+    const tr = (video.srcObject && video.srcObject.getVideoTracks)
+      ? video.srcObject.getVideoTracks()[0] : null;
+    const ts = (tr && tr.getSettings) ? tr.getSettings() : {};
+    S.probe = 'P' + (video.paused ? 1 : 0) + ' ns' + video.networkState +
+      ' T' + (tr ? (tr.muted ? 'm' : 'u') + '/' + tr.readyState + '/' +
+                   (ts.width || 0) + 'x' + (ts.height || 0) : '-') +
+      ' R' + (recv === null ? '-' : recv) + '/' + (decoded === null ? '-' : decoded) +
+      '/k' + (keyDec === null ? '-' : keyDec) + '/pli' + (pli === null ? '-' : pli) +
+      ' F' + (frameW || 0) + 'x' + (frameH || 0) + ' rv' + __rvfcCount;
+    /* Round 12 (Fable consult 2): pr2 splits the SSRC-binding
+       mechanism in the same screenshot. tk = tick (frozen tk =
+       getStats stopped resolving), ni = video inbound-rtp report
+       count, ss = top report's ssrc vs the answer's signalled set
+       (m match / X mismatch / - none signalled), ti = its
+       trackIdentifier is the element's track, rd = framesDecoded
+       read from the RECEIVER's own stats, sy = synchronization
+       sources on the receiver, pk = packetsReceived per second,
+       L lost, N nacks, X retransmitted received, fd framesDropped,
+       then connectionState, then sx = strip on(1)/off(0).
+       Readings: ss:X + picture under sx1 = binding was the bug.
+       ss:m + rs still 0: fd near dec = pre-render discard; fd
+       near 0 = WebKit glue. pk 0/s after the freeze = arrival. */
+    let __p2 = '';
+    if (owner) {
+      try {
+        const __top = __inb.slice().sort((a, b) =>
+          (b.framesDecoded || 0) - (a.framesDecoded || 0))[0] || {};
+        const __rc = owner.getReceivers()[0];
+        let __rd = '-', __sy = '-';
+        if (__rc) {
+          try { (await __rc.getStats()).forEach(r => {
+            if (r.type === 'inbound-rtp') __rd = r.framesDecoded || 0; }); }
+          catch (e) { __rd = 'E'; }
+          if (owner !== pc) return;
+          try { __sy = __rc.getSynchronizationSources().length; }
+          catch (e) { __sy = 'E'; }
+        }
+        const __pk = __top.packetsReceived || 0;
+        const __pps = __p2pkPrev
+          ? Math.round((__pk - __p2pkPrev.pk) * 1000 / (now - __p2pkPrev.t)) : 0;
+        __p2pkPrev = {pk: __pk, t: now};
+        const __sig = window.__sdpSsrc || [];
+        __p2 = ' pr2: tk' + (++__p2tick) + ' ni' + __inb.length +
+          ' ss:' + (!__sig.length ? '-'
+                    : (__top.ssrc !== undefined && __sig.includes(String(__top.ssrc)) ? 'm' : 'X')) +
+          ' ti' + (__top.trackIdentifier
+                    ? (tr && __top.trackIdentifier === tr.id ? 1 : 0) : '-') +
+          ' rd' + __rd + ' sy' + __sy + ' pk' + __pps + '/s' +
+          ' L' + (__top.packetsLost || 0) + ' N' + (__top.nackCount || 0) +
+          ' X' + (__top.retransmittedPacketsReceived || 0) +
+          ' fd' + (__top.framesDropped || 0) +
+          ' ' + (pc.connectionState || '').slice(0, 4) +
+          ' sx' + (window.__strip ? 1 : 0);
+      } catch (e) { __p2 = ' pr2: err'; }
+    }
+    S.probe += __p2;
+  } catch (e) { S.probe = 'err'; }
+  if (!S.err) S.state = dec > 0 ? 'decoding' : (pc ? 'connected' : 'starting');
+}
+let displayRotation = 0;
+// Fit in desktop axes, then rotate around the available frame area's center.
+function computeFit() {
+  const stage = window.__stage;
+  const cx = stage.x + stage.w / 2, cy = stage.y + stage.h / 2;
+  const sideways = Math.abs(displayRotation) === 90;
+  const w = sideways ? stage.h : stage.w, h = sideways ? stage.w : stage.h;
+  const vw = video.videoWidth || 1920, vh = video.videoHeight || 1080;
+  const zoom = window.__zoom;
+  const desktopWidth = activeAnswer?.desktop_width || vw, desktopHeight = activeAnswer?.desktop_height || vh;
+  const nativeScale = desktopWidth / vw / (window.devicePixelRatio || 1);
+  const scale = zoom ? nativeScale : Math.min(nativeScale, w / vw, h / vh);
+  const dw = vw * scale, dh = vh * scale;
+  const cursorX = (window.__ptr.x ?? desktopWidth / 2) * vw / desktopWidth;
+  const cursorY = (window.__ptr.y ?? desktopHeight / 2) * vh / desktopHeight;
+  const center = (room, image, pos) => image <= room ? (room - image) / 2
+    : Math.min(0, Math.max(room - image, room / 2 - pos * scale));
+  const ox = cx - w / 2 + (zoom ? center(w, dw, cursorX) : (w - dw) / 2);
+  const oy = cy - h / 2 + (zoom ? center(h, dh, cursorY) : (h - dh) / 2);
+  return {vw, vh, desktopWidth, desktopHeight, dw, dh, ox, oy, cx, cy, zoom, rotation:displayRotation};
+}
+function rotateDelta(x, y, rotation) {
+  switch (rotation) {
+    case 90: return {x:-y, y:x};
+    case -90: return {x:y, y:-x};
+    case 180:
+    case -180: return {x:-x, y:-y};
+    default: return {x, y};
+  }
+}
+function displayedFrame(F) {
+  const center = rotateDelta(F.ox + F.dw / 2 - F.cx, F.oy + F.dh / 2 - F.cy, F.rotation);
+  const sideways = Math.abs(F.rotation) === 90;
+  const w = sideways ? F.dh : F.dw, h = sideways ? F.dw : F.dh;
+  const stage = window.__stage;
+  const left = F.cx + center.x - w / 2, top = F.cy + center.y - h / 2;
+  const x = Math.max(stage.x, left), y = Math.max(stage.y, top);
+  return {x, y, w:Math.max(0, Math.min(stage.x + stage.w, left + w) - x),
+    h:Math.max(0, Math.min(stage.y + stage.h, top + h) - y)};
+}
+window.__stage = {x:0, y:0, w:window.innerWidth, h:window.innerHeight};
+window.__fit = computeFit;
+let pan = null;
+function presentationFit(now) {
+  const fit = computeFit();
+  if (!fit.zoom) return fit;
+  if (!pan) pan = {x:fit.ox, y:fit.oy, at:now};
+  if (now !== undefined) {
+    const elapsed = Math.min(35, now - (pan.at ?? now));
+    const blend = 1 - Math.exp(-elapsed / 60);
+    pan.x = Math.abs(fit.ox - pan.x) < 0.05 ? fit.ox : pan.x + (fit.ox - pan.x) * blend;
+    pan.y = Math.abs(fit.oy - pan.y) < 0.05 ? fit.oy : pan.y + (fit.oy - pan.y) * blend;
+    pan.at = now;
+  }
+  return {...fit, ox:pan.x, oy:pan.y};
+}
+function sizeNativeVideo(F) {
+  if (window.__surf !== 'video') return;
+  const stage = window.__stage;
+  Object.assign(video.style, {left:(F.ox - stage.x) + 'px', top:(F.oy - stage.y) + 'px',
+    width:F.dw + 'px', height:F.dh + 'px',
+    transformOrigin:(F.cx - F.ox) + 'px ' + (F.cy - F.oy) + 'px'});
+  video.style.setProperty('--frame-rotation', F.rotation + 'deg');
+}
+let painted = null;
+// Paint incoming frames straight from the decoder where the browser supports it.
+// Keep the video element attached for layout, native playback and fallback.
+let decodedTrack = null, decodedReader = null, lastDecodedDraw = -Infinity;
+function selectDecodedTrack(track) {
+  if (track === decodedTrack) return;
+  decodedTrack = track;
+  lastDecodedDraw = -Infinity;
+  decodedReader?.cancel().catch(() => {});
+  decodedReader = null;
+  if (track) readDecodedFrames(track);
+}
+async function readDecodedFrames(track) {
+  let copy, reader;
+  try {
+    copy = track.clone();
+    reader = new MediaStreamTrackProcessor({track:copy, maxBufferSize:1}).readable.getReader();
+    decodedReader = reader;
+    while (decodedReader === reader) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      try {
+        if (decodedReader === reader && video.srcObject?.getVideoTracks()[0] === track) {
+          const now = performance.now();
+          if (drawCanvas(now, value)) lastDecodedDraw = now;
+        }
+      } finally { value.close(); }
+    }
+  } catch {
+    // Unsupported track or lost decoder. The animation loop keeps drawing video.
+  } finally {
+    reader?.releaseLock();
+    copy?.stop();
+    if (decodedReader === reader) {
+      decodedReader = null;
+      lastDecodedDraw = -Infinity;
+    }
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) selectDecodedTrack(null);
+});
+window.addEventListener('pagehide', () => selectDecodedTrack(null));
+function canvasLoop(now) {
+  requestAnimationFrame(canvasLoop);
+  const direct = !!activeAnswer && window.__surf === 'canvas' &&
+    !document.hidden && typeof MediaStreamTrackProcessor === 'function';
+  selectDecodedTrack(direct ? video.srcObject?.getVideoTracks()[0] || null : null);
+  if (now - lastDecodedDraw > 100) drawCanvas(now, video);
+}
+function drawCanvas(now, source) {
+  const F = presentationFit(now);
+  if (window.__surf === 'video') { sizeNativeVideo(F); return; }
+  // A drawable frame can arrive before the first stats poll completes.
+  if (!video.srcObject || video.readyState < 2) return;
+  const stage = window.__stage;
+  if (!stage.w || !stage.h) return;
+  const kx = canvas.width / stage.w, ky = canvas.height / stage.h;
+  if (!kx || !ky) return;
+  const movingCrop = painted?.x !== F.ox || painted?.y !== F.oy;
+  const geometryChanged = painted?.stage !== stage || movingCrop;
+  const rvfc = now - __rvfcAt < 250;
+  const frame = source === video ? (rvfc ? __rvfcCount : video.currentTime) : source.timestamp;
+  if (!geometryChanged && painted.rvfc === rvfc && painted.frame === frame) return;
+  try {
+    const ctx = canvas.getContext('2d');
+    if (geometryChanged) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (F.rotation) {
+      ctx.save();
+      try {
+        ctx.setTransform(kx, 0, 0, ky, (F.cx - stage.x) * kx, (F.cy - stage.y) * ky);
+        ctx.rotate(F.rotation * Math.PI / 180);
+        ctx.drawImage(source, F.ox - F.cx, F.oy - F.cy, F.dw, F.dh);
+      } finally {
+        ctx.restore();
+      }
+    } else {
+      ctx.drawImage(source, (F.ox - stage.x) * kx, (F.oy - stage.y) * ky, F.dw * kx, F.dh * ky);
+    }
+    painted = {stage, x:F.ox, y:F.oy, rvfc, frame};
+    window.__canvas.draws++;
+    return true;
+  } catch (e) {
+    window.__canvas.errs++;
+    window.__canvas.lastErr = String((e && e.name) || e);
+  }
+}
+requestAnimationFrame(canvasLoop);
+window.__geom = () => {
+  const r = canvas.getBoundingClientRect();
+  const vw = video.videoWidth || 0, vh = video.videoHeight || 0;
+  const __st = window.__stage || null;
+  const F = presentationFit();
+  return {rect: {x: r.x, y: r.y, w: r.width, h: r.height},
+          video: {w: vw, h: vh},
+          drawn: displayedFrame(F),
+          crop: {x:F.ox, y:F.oy},
+          scale: F.dw / F.vw,
+          portrait: innerHeight > innerWidth,
+          rotation: F.rotation,
+          stage: __st,
+          inner: {w: innerWidth, h: innerHeight},
+          surf: window.__surf,
+          canvas: {w: canvas.width, h: canvas.height,
+                   draws: window.__canvas.draws, errs: window.__canvas.errs},
+          scroll: {x: scrollX, y: scrollY, docH: document.documentElement.scrollHeight,
+                   bodyH: document.body.scrollHeight}};
+};
+// headless-test helpers: replay the REAL page handlers with synthetic
+// pointer/touch events (same dispatch path as a finger on the phone)
+window.__touch = {
+  seq: async (events) => {
+    for (const ev of events) {
+      const x = ev.x ?? gesture?.nextX ?? 0;
+      const y = ev.y ?? gesture?.nextY ?? 0;
+      const kind = ev.kind === 'hold' ? 'down' : ev.kind;
+      if (touchEvents) {
+        const point = new Touch({identifier:1, target:layer, clientX:x, clientY:y});
+        const points = ev.fingers === 2
+          ? [point, new Touch({identifier:2, target:layer, clientX:x + 40, clientY:y})]
+          : [point];
+        const type = {down:'touchstart', move:'touchmove', up:'touchend'}[kind];
+        layer.dispatchEvent(new TouchEvent(type, {bubbles:true, cancelable:true,
+          touches:kind === 'up' ? [] : points, changedTouches:points}));
+      } else {
+        layer.dispatchEvent(new PointerEvent('pointer' + kind, {pointerId:1,
+          pointerType:'touch', isPrimary:true, clientX:x, clientY:y, bubbles:true}));
+      }
+      if (ev.kind === 'hold') await new Promise(r => setTimeout(r, 450));
+      await new Promise(r => setTimeout(r, ev.wait || 30));
+    }
+  }
+};
+
+// Use the visible viewport when the phone keyboard or host chrome
+// changes the available room. The watchdog catches silent WebView changes.
+window.__fits = {n: 0, last: '', why: ''};
+let deviceRotation = 0;
+// Tilt follows the device until the user chooses an orientation with Rotate.
+let manualRotation = null;
+const rotateBtn = document.getElementById('rotateBtn');
+rotateBtn.addEventListener('click', () => {
+  kickPlay('rotate-btn');
+  manualRotation = Math.abs(displayRotation) === 90 ? 0 : 90;
+  refit('rotate-btn');
+});
+function onDeviceOrientation({beta, gamma}) {
+  if (manualRotation !== null) return;
+  if (!Number.isFinite(beta) || !Number.isFinite(gamma)) return;
+  const pitch = beta * Math.PI / 180;
+  // Project gravity onto the phone's natural screen axes. Ignore near-flat
+  // readings and the diagonals where small changes would flip the picture.
+  const down = Math.sin(pitch);
+  const right = Math.cos(pitch) * Math.sin(gamma * Math.PI / 180);
+  if (Math.max(Math.abs(down), Math.abs(right)) < 0.4) return;
+  if (Math.abs(Math.abs(down) - Math.abs(right)) < 0.15) return;
+  const rotation = Math.abs(down) > Math.abs(right) ? (down > 0 ? 0 : 180)
+    : (right > 0 ? -90 : 90);
+  if (deviceRotation === rotation) return;
+  deviceRotation = rotation;
+  refit('deviceorientation');
+}
+const orientationEvent = window.DeviceOrientationEvent;
+if (typeof orientationEvent?.requestPermission === 'function') {
+  let requested = false;
+  const requestOrientation = async event => {
+    if (manualRotation !== null || rotateBtn.contains(event.target)) return;
+    if (requested || !event.isTrusted || navigator.userActivation?.isActive === false) return;
+    requested = true;
+    try {
+      if (await orientationEvent.requestPermission() === 'granted') {
+        window.addEventListener('deviceorientation', onDeviceOrientation);
+      }
+    } catch (error) {
+      if (error.name === 'NotAllowedError') requested = false;
+    }
+  };
+  for (const kind of ['pointerup', 'touchend', 'click']) {
+    document.addEventListener(kind, requestOrientation, {capture:true, passive:true});
+  }
+} else {
+  window.addEventListener('deviceorientation', onDeviceOrientation);
+}
+let restingWidth = 0, restingHeight = 0, restingVisibleHeight = 0, hostClip = null;
+let keyboard = false;
+if (window.parent !== window && typeof IntersectionObserver === 'function') {
+  // The host can clip a full-height iframe without resizing its layout viewport.
+  new IntersectionObserver(([entry]) => {
+    const {intersectionRect:clip, boundingClientRect:box} = entry;
+    hostClip = clip.width > 0 && clip.height > 0 &&
+      (clip.width < box.width || clip.height < box.height) ? clip : null;
+    refit('host-clip');
+  }, {threshold:Array.from({length:101}, (_, i) => i / 100)}).observe(document.documentElement);
+}
+function refit(why) {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const vv = window.visualViewport;
+  const visualX = vv?.offsetLeft ?? 0, visualY = vv?.offsetTop ?? 0;
+  const x = Math.max(visualX, hostClip?.left ?? visualX);
+  const y = Math.max(visualY, hostClip?.top ?? visualY);
+  const w = Math.max(0, Math.min(visualX + (vv?.width || vw), hostClip?.right ?? Infinity) - x);
+  const h = Math.max(0, Math.min(visualY + (vv?.height || vh), hostClip?.bottom ?? Infinity) - y);
+  const customTyping = customKeyboard && !typing.hidden;
+  const focused = !customKeyboard && document.activeElement === typeText;
+  // Compare with the resting visible height so permanent host clipping is
+  // excluded. Keep the dock through focus changes while the keyboard closes.
+  const heightLoss = restingVisibleHeight - h;
+  keyboard = restingWidth === vw && (keyboard ? heightLoss > 24 : focused && heightLoss > 80);
+  if (restingWidth !== vw || (!focused && !keyboard)) {
+    restingWidth = vw;
+    restingHeight = vh;
+    restingVisibleHeight = h;
+  }
+  const screenAngle = window.screen.orientation?.angle ?? window.orientation;
+  const portrait = Math.max(vh, focused || keyboard ? restingHeight : vh) > vw;
+  const rotation = manualRotation ?? (
+    portrait && !(deviceRotation === 180 && Math.abs(screenAngle) === 180) ? deviceRotation : 0);
+  const turned = Math.abs(rotation) === 90;
+  const layout = turned ? 'rotated' : portrait ? 'portrait' : 'landscape';
+  viewport.dataset.layout = layout;
+  viewport.dataset.turn = rotation;
+  viewport.style.setProperty('--strip-angle', rotation + 'deg');
+  const typingDock = keyboard;
+  Object.assign(viewport.style, {left:(x + scrollX) + 'px', top:(y + scrollY) + 'px',
+    width:w + 'px', height:h + 'px'});
+  viewport.toggleAttribute('data-typing-dock', typingDock);
+  viewport.toggleAttribute('data-custom-typing', customTyping);
+  viewport.toggleAttribute('data-short-landscape', typingDock && layout === 'landscape' && h < 200);
+  let bottomInset = `min(${h / 3}px, calc(88px + env(safe-area-inset-bottom, 0px)))`;
+  if (customTyping) {
+    bottomInset = window.parent === window ? 'env(safe-area-inset-bottom, 0px)'
+      : `min(${h / 3}px, max(88px, env(safe-area-inset-bottom, 0px)))`;
+  }
+  viewport.style.setProperty('--host-bottom', typingDock ? '0px' : bottomInset);
+  // Keep the field and keys together when they fit, reserving space for the picture.
+  const stripHeight = portrait ? controls.offsetHeight : 0;
+  let panelLimit = typingDock ? h - stripHeight - 44 : h / 2 - 30;
+  if (customTyping) {
+    const inset = parseFloat(getComputedStyle(viewport).paddingBottom);
+    panelLimit = h - inset - stripHeight - (portrait ? 60 : 0);
+  }
+  viewport.style.setProperty('--typing-max-height', Math.max(32, panelLimit) + 'px');
+  if (turned) {
+    viewport.style.setProperty('--tray-length', typing.clientHeight + 'px');
+    viewport.style.setProperty('--tray-cross-limit', Math.max(48, w - 100) + 'px');
+    viewport.style.setProperty('--tray-cross', typePanel.offsetHeight + 'px');
+  }
+  const room = pictureRoom.getBoundingClientRect();
+  const aspect = (video.videoWidth || 1920) / (video.videoHeight || 1080);
+  const pictureHeight = layout === 'portrait' ? Math.min(room.height, room.width / aspect) : room.height;
+  const pictureY = typingDock ? room.bottom - pictureHeight : room.y;
+  const stage = {x:room.x, y:pictureY, w:room.width, h:pictureHeight, keyboard:typingDock};
+  pictureRoom.classList.toggle('has-pad', room.height - pictureHeight >= 1);
+  pictureRoom.style.setProperty('--picture-height', pictureHeight + 'px');
+  const key = [stage.x, stage.y, stage.w, stage.h, video.videoWidth,
+    video.videoHeight, window.__zoom, window.devicePixelRatio, rotation, stage.keyboard].join(':');
+  if (key === window.__fits.last) return;
+  cancelGesture();
+  window.__fits = {n:window.__fits.n + 1, last:key, why};
+  window.__stage = stage;
+  displayRotation = rotation;
+  rotateBtn.setAttribute('aria-pressed', String(Math.abs(rotation) === 90));
+  frameLayer.style.height = stage.h + 'px';
+  pan = null;
+  const backing = window.devicePixelRatio || 1;
+  const width = Math.round(stage.w * backing), height = Math.round(stage.h * backing);
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+}
+window.addEventListener('resize', () => refit('resize'));
+window.addEventListener('scroll', () => refit('scroll'));
+typeText.addEventListener('focus', () => refit('typing-focus'));
+typeText.addEventListener('blur', () => refit('typing-blur'));
+window.screen.orientation?.addEventListener('change', () => refit('orientationchange'));
+window.addEventListener('orientationchange', () => {
+  refit('orientationchange');
+  requestAnimationFrame(() => refit('orientationchange-raf'));
+});
+window.visualViewport?.addEventListener('resize', () => refit('visualViewport-resize'));
+window.visualViewport?.addEventListener('scroll', () => refit('visualViewport-scroll'));
+video.addEventListener('resize', () => refit('video-resize'));
+const layoutObserver = new ResizeObserver(() => refit('controls-resize'));
+layoutObserver.observe(typing);
+layoutObserver.observe(typePanel);
+layoutObserver.observe(controls);
+window.addEventListener('pagehide', cancelGesture);
+setInterval(() => refit('watchdog'), 1000);
+refit('init');
+// (the framesDecoded/framesDropped proof values are maintained by the
+// robust-fps stats block above; there is no second getStats poller)
+</script>
+</body>
+</html>

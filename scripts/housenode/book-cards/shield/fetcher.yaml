@@ -1,0 +1,26 @@
+name: "Shield: ThinkCentre fetcher"
+surface: shield
+summary: >-
+  For high-bitrate picks, download the file on the ThinkCentre first and
+  serve it to the Shield from there.
+entry: >-
+  /srv/shield-fetch/fetcher.py on the ThinkCentre, started for a pick whose
+  stamp says ROUTE=FETCH (see the pick-routing card).
+steps:
+  - The fetcher pulls the debrid-resolved file as a plain HTTP download. No
+    BitTorrent runs on James's side.
+  - It serves the growing file on port 8901 with the full Content-Length.
+  - It fires into VLC once a head-start is banked. The threshold is
+    max(512 MB, Mbps x 75,000,000 bytes).
+  - A tail cache of the last 128 MB serves index reads early.
+  - fetch-cleanup.sh deletes fetched media older than 12 hours. It runs
+    hourly at :15.
+verify: >-
+  Use the verify card (read-only media_session check). Do not fire again to
+  check.
+quirks:
+  - The head-start threshold is max(512 MB, Mbps x 75,000,000 bytes), so
+    higher-bitrate files wait longer before playback starts.
+  - Fetched media is removed after 12 hours; do not treat it as storage.
+  - Never edit fetcher.py.
+notes: []
