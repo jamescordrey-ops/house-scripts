@@ -21,8 +21,7 @@ Roles (auto-detected; override with --role):
 Credentials (plan point D). This script never writes a credential into
 a unit file or into anything the repo tracks, and it refuses to run
 when a credential file is missing or readable by anyone but its owner:
-  - the node's token file      ~/.config/housenode/agents.json
-  - the hnode client config    ~/.housenode/client.json        (pc)
+  - the node's token file and the hnode client config (machine-local paths)
   - every EnvironmentFile= a unit in this role names
 It also refuses to install any unit that carries a credential inline.
 The token file is migrated in place to the names-as-keys shape

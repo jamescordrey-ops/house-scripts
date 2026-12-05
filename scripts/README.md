@@ -9,7 +9,7 @@ Rules:
 - Every script carries a header: what it does, which machine, when to use it,
   the date added, and which agent wrote it.
 - Anything that restarts or stops something has a --dry-run mode.
-- No secrets in scripts. Load them from the existing .env or vault spots.
+- No secrets in scripts. Load them from outside this repo.
 - Scripts in this folder are NOT in the golden watchdog manifest; the watchdog
   never reverts them (they change too often). Only the golden files listed in
   watchdog/manifest.tsv are auto-restored.

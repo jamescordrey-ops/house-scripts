@@ -108,8 +108,7 @@ source commit and file hashes, and `house doctor` reports hand edits.
 Credentials: the installer checks that the token file, the client
 config, and every `EnvironmentFile=` a unit names exist and are
 owner-only, refuses any unit with a credential inline, and writes no
-credential into a unit or into this repo. It migrates the token file
-to the names-as-keys shape and keeps a mode-600 backup beside it.
+credential into a unit or into this repo.
 
 First install on a new box (the installer does not create secrets):
 

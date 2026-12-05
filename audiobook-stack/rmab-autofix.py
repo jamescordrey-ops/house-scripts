@@ -10,7 +10,7 @@ BASE = 'http://127.0.0.1:3030/api'
 
 def creds():
     out = subprocess.run(['sudo', '-n', 'grep', '-i', '^ReadMeABook admin',
-                          '/srv/archive/audiobook-stack/CREDENTIALS.txt'],
+                          '/path/to/CREDENTIALS.txt'],
                          capture_output=True, text=True).stdout
     m = re.search(r'james\s*/\s*(\S+)', out)
     return m.group(1) if m else None
