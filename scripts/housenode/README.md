@@ -10,16 +10,14 @@ tokens instead of chaining SSH sessions.
 - `housenode.py` — the service. Port 8910. State and audit log in
   `~/.local/share/housenode/`; jobs run detached there and survive
   client disconnects and service restarts (KillMode=process).
-- `hnode.py` — the client CLI. Config at `~/.housenode/client.json`
-  (that agent's own token + node URLs). Never commit a real config.
+- `hnode.py` — the client CLI. Config is machine-local (that agent's
+  own token + node URLs). Never commit a real config.
 - `housenode.service` — systemd user unit. Enable linger so it runs
   without an interactive login.
-- Tokens live in `~/.config/housenode/agents.json` (mode 600) on each
-  node: {"agents": {"five|hermes|dsh|node|...": "<token>"}}. Tokens
-  are the VALUES, so listing the file's keys shows names only. The
-  "node" token is shared by the boxes for box-to-box file fetch. The
-  old shape ({"tokens": {"<token>": "<name>"}}) is still read, with a
-  warning, until `install.py` migrates the file (v0.4.1).
+- Tokens are kept machine-locally in an owner-only file on each node,
+  never in this repo: {"agents": {"<name>": "<token>"}}. The old shape
+  ({"tokens": {"<token>": "<name>"}}) is still read, with a warning,
+  until `install.py` migrates the file (v0.4.1).
 - `house.py` — the front door (PC only), installed as `house` on
   PATH. See "The front door" below.
 - `install.py` — deploys all of the above from this folder. See
@@ -112,8 +110,8 @@ credential into a unit or into this repo.
 
 First install on a new box (the installer does not create secrets):
 
-    mkdir -p ~/.config/housenode
-    # write agents.json (mode 600): {"agents": {"<name>": "<token>"}}
+    # create the local housenode config directory, then write the
+    # agents token file there (owner-only): {"agents": {"<name>": "<token>"}}
     python3 install.py --role node
     systemctl --user enable --now housenode.service
     sudo loginctl enable-linger "$USER"
